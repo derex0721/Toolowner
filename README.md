@@ -36,6 +36,16 @@ A local-first personal capability layer: tools, notes and chat in one private wo
 > It exists for the product overview, the [changelog](CHANGELOG.md), the [security policy](SECURITY.md) and community issue reports.
 > See [LICENSE](LICENSE).
 
+## Start here
+
+| | |
+| --- | --- |
+| 🌐 **Website** | [toolowner.pages.dev](https://toolowner.pages.dev) |
+| 📘 **Product guide** (Traditional Chinese) | [docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md): getting started, every workspace, cross-device scenarios, FAQ |
+| 🔒 **Security** | [Security & privacy whitepaper](https://toolowner.pages.dev/security) · [SECURITY.md](SECURITY.md) |
+| 🤖 **For agents** | [SKILL.md](SKILL.md) · [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md) |
+| 📝 **What's new** | [CHANGELOG.md](CHANGELOG.md) |
+
 ## Why Toolowner
 
 Most AI tools send everything to a server and bill you per request. Toolowner does the opposite: whatever your device can work out with fixed rules, it does locally, for free, and offline. Outside AI is used only when you set it up yourself, and every call waits for your approval.
@@ -51,11 +61,20 @@ Most AI tools send everything to a server and bill you per request. Toolowner do
 
 **01 · Local first, sign in to begin.** Activate your account with a friend’s invite link, or simply sign in, then collect early-bird points and choose whether to turn on end-to-end encrypted sync. Tools run in your browser, and what you make stays on this device by default. If the device can do it, AI is not asked.
 
-**02 · My Note that adds up, and covers up.** Write `1200 + 350*2 =` in a note and the answer is offered; `=SUM(ABOVE)` adds up the lines above. A line starting with `!!` stays covered until tapped, and covers itself again after 5 seconds. Two ways to read: **Page** (the whole note) or **Sections** (a long note split at its headings into numbered cards, read and written one section at a time, like an e-book). The note stays one Markdown text either way. Tags fold to one line. Chapters, a calendar reminder (.ics) for a to-do and related older notes are there too. All on the device, 0 tokens.
+**02 · My Note that adds up, and covers up.** Write `1200 + 350*2 =` in a note and the answer is offered; `=SUM(ABOVE)` adds up the lines above. A line starting with `!!` stays covered until tapped, and covers itself again after 5 seconds. Two ways to read: **Page** (the whole note) or **Sections** (a long note split at its headings into numbered cards, read and written one section at a time, like an e-book). The note stays one Markdown text either way. Tags fold to one line. Chapters, a calendar reminder (.ics) for a to-do and related older notes are there too. On a phone, the section tools fold away to give the text the screen, and switching from reading to writing keeps your paragraph. A single note can be locked with a password (AES-256-GCM), and Google Keep exports import. All on the device, 0 tokens.
 
-**03 · End-to-end encrypted sync, LAN direct transfer.** Sync (Beta) is optional: content is sealed with AES-256-GCM on your device before it is uploaded, and the server only ever holds ciphertext. Two devices on the same network can send a file straight across over WebRTC with no server in between (Beta).
+**03 · Capture on the phone, pick up on the computer.** Sync (Beta) is optional: content is sealed with AES-256-GCM on your device before it is uploaded, and the server only ever holds ciphertext. Photograph text (OCR on the device), save a shared link or jot a note on the phone, and keep writing on the computer; a long read saved at the desk is there on the phone. A new device joins with a plain white QR code or a one-time pairing code, and you tick which items sync. For a quick file between two devices on the same network, type a 6-digit code or scan its QR: the file goes peer to peer over WebRTC and never through a server, and the relay passes only an encrypted handshake (Beta).
 
 **04 · Studio: static mini-apps and a personal link card.** Pin a page you made as a static mini-app that runs nothing when opened. Fill in a name and 3–8 links and save one `.html` link card with no code in it, to host wherever you like.
+
+### New in early December 2026
+
+- **Phone to computer handoff.** Capture on the phone (OCR, shared links, quick jots) and pick it up on the computer through end-to-end encrypted sync; choose item by item what syncs. The clipboard is off by default.
+- **LAN transfer with a 6-digit code (Beta).** No account, no copying connection codes: type 6 digits or scan a QR. Only the encrypted handshake is relayed and nothing is stored; files go only over your local network. A manual exchange still works with no internet.
+- **Pair a new device with one scan (Beta).** A plain white 200 px QR and an 8-character one-time code. The server keeps only a hash; the code expires in 5 minutes, works once and is void after 5 wrong tries. It carries no key.
+- **My Note on phones.** Section tools fold away, your reading place is kept when you start editing, per-note password locks and Google Keep import.
+
+The step-by-step guide is in **[docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md)**.
 
 ### New in late November 2026
 

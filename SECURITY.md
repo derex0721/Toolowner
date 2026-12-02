@@ -36,11 +36,12 @@ Sync is optional and off until you turn it on. Encryption and decryption happen 
 | **Recovery key** | A random 256-bit key shown once, turned into a second lock with HKDF-SHA-256. |
 | **Locking the key** | The Vault Key is wrapped with AES-GCM under both locks; only the locked copies reach the server. There is no password verifier on the server to attack. |
 | **On the device** | The Vault Key is a non-exportable key object; its raw bytes exist only while unlocking. |
-| **New devices** | A new device unlocks the Vault Key itself with the passphrase or recovery key, then waits for an already approved device to tap Approve. |
+| **New devices** | A new device unlocks the Vault Key itself with the passphrase or recovery key, then waits for approval: an already approved device taps Approve, or shows a one-time pairing code (Beta) that the new device scans or pastes. |
+| **Pairing codes (Beta)** | 8 characters, shown with a plain white QR. The server keeps only a SHA-256 hash bound to the account (one live code per account), expires it after 5 minutes, deletes it on the first correct use and voids it after 5 wrong tries. In the QR link the code sits after `#`, so it never reaches a server log. It carries no key. |
 
 **What the server can see (metadata):** your sign-in identity and plan, opaque collection labels (not names), record sizes padded into buckets, one-way record ids, random device ids and sync timestamps. Device names are encrypted before upload. The server never sees the content.
 
-**LAN direct transfer (Beta)** pairs two devices on the same network with a one-time 6-digit code and QR codes, makes a one-time key per connection with ECDH, seals the file with AES-256-GCM and checks a SHA-256 hash on arrival. It passes through no server and never touches the sync key.
+**LAN direct transfer (Beta)** needs no account. Two devices on the same network find each other with a one-time 6-digit code (valid 5 minutes) or its QR code. A relay forwards only the encrypted handshake: the code is stretched with PBKDF2-SHA-256 (150,000 iterations) and HKDF derives an opaque channel name and a separate AES-256-GCM key, so the relay sees no plaintext, and it stores nothing. The file itself makes a one-time key per connection with ECDH, is sealed with AES-256-GCM, checked with a SHA-256 hash on arrival and goes only over the local network, never through a server, and never touches the sync key. A manual exchange of connection codes works with no internet and no relay at all.
 
 ## Before anything goes to an outside AI
 
@@ -76,7 +77,8 @@ Open your browser's developer tools (F12, or ⌥⌘I on a Mac), go to the **Netw
 - The metadata listed above is visible to the server.
 - "Start over", for when every old device is lost, needs only a signed-in session, so a stolen session could delete the cloud copy of your sync data (never the notes on any device). A cancellable delay is not built yet.
 - Recovery-key takeover is rate-limited: five wrong tries in a row lock it for an hour, and every try is logged.
-- Key rotation is not implemented yet, and neither is pairing that hands the sync key to a new device by QR code.
+- Key rotation is not implemented yet, and neither is pairing that hands the sync key to a new device: the QR code and pairing code only approve a device that has already unlocked itself.
+- The 6-digit LAN code has a million combinations. Someone watching the relay could try them offline to find the channel; PBKDF2 and the 5-minute life slow this but do not rule it out, and a correct guess in time could in theory impersonate one end. The manual exchange avoids the relay entirely. Guest networks or AP isolation may block direct transfer.
 - Masking before outside AI is rule-based. A secret in a shape the rules do not know (a password written out in words, for example) is not found. The placeholders keep known shapes from leaving; they do not prove that nothing sensitive leaves.
 - The guard log and the AI context version history live only on this device: clearing site data or changing devices removes them.
 - No third-party security audit report is available at this time.
@@ -120,11 +122,12 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 | **復原金鑰** | 只顯示一次的隨機 256-bit 金鑰，以 HKDF-SHA-256 轉成第二把鎖。 |
 | **上鎖金鑰** | 保險庫金鑰以 AES-GCM 分別用兩把鎖上鎖，伺服器只收到上鎖的版本；伺服器上沒有可供攻擊的密碼驗證值。 |
 | **裝置上** | 保險庫金鑰是不可匯出的金鑰物件，原始位元組只在解鎖的瞬間存在。 |
-| **新裝置** | 新裝置用同步密碼或復原金鑰自己解開保險庫金鑰，再等一台已核准的裝置按下「核准」。 |
+| **新裝置** | 新裝置用同步密碼或復原金鑰自己解開保險庫金鑰，再等待核准：由一台已核准的裝置按下「核准」，或顯示一次性配對碼（Beta）讓新裝置掃描或貼上。 |
+| **配對碼（Beta）** | 8 碼，搭配純白 QR 顯示。伺服器只存綁定帳號的 SHA-256 雜湊（每個帳號同時只有一組），5 分鐘到期、正確使用一次即刪除、錯 5 次作廢。QR 連結中的碼放在 `#` 之後，不會進入伺服器紀錄。配對碼不含任何金鑰。 |
 
 **伺服器看得到的（metadata）：**你的登入身分與方案、不透明的類別標籤（不是名稱）、補齊級距後的記錄大小、單向的記錄 ID、隨機的裝置 ID 與同步時間。裝置名稱在上傳前已加密。伺服器看不到內容。
 
-**區域網路直傳（Beta）**：同一網段的兩台裝置用一次性 6 碼配對與 QR Code 連線，每次連線以 ECDH 產生一次性金鑰，檔案以 AES-256-GCM 加密，收到後驗證 SHA-256。不經過任何伺服器，也不會碰到同步金鑰。
+**區域網路直傳（Beta）**：不需要帳號。同一網段的兩台裝置用一次性 6 碼（5 分鐘有效）或它的 QR Code 找到彼此。中繼只轉發加密過的握手：配對碼以 PBKDF2-SHA-256（15 萬次）延展，再用 HKDF 衍生不透明的頻道名稱與獨立的 AES-256-GCM 金鑰，中繼看不到明文，也不保存任何東西。檔案本身每次連線以 ECDH 產生一次性金鑰、以 AES-256-GCM 加密、收到後驗證 SHA-256，只走區網、不經過任何伺服器，也不會碰到同步金鑰。沒有外網時可手動交換連線碼，完全不經中繼。
 
 ## 送到外部 AI 之前
 
@@ -160,7 +163,8 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 - 上面列出的 metadata 伺服器看得到。
 - 所有舊裝置都遺失時的「重新開始」只需要登入的 session，因此被竊的 session 可以刪除同步資料的雲端副本（但永遠刪不到任何裝置上的筆記）。可取消的延遲刪除尚未實作。
 - 復原金鑰接管有速率限制：連續錯 5 次會鎖一小時，每次嘗試都有紀錄。
-- 金鑰輪替尚未實作；用 QR Code 把同步金鑰交給新裝置的配對也還沒有。
+- 金鑰輪替尚未實作；把同步金鑰交給新裝置的配對也還沒有：QR Code 與配對碼只核准一台已經自己解鎖的裝置。
+- 區網直傳的 6 碼只有一百萬種組合。能監看中繼的人可以離線逐一嘗試來對應頻道；PBKDF2 與 5 分鐘壽命只讓它變慢、不能排除，若在時限內猜中，理論上可冒充一端。手動交換完全不經中繼。訪客網路或 AP 隔離也可能擋下直傳。
 - 送外部 AI 前的遮罩是規則式的。規則不認得的機密格式（例如用文字寫出的密碼）不會被找到。佔位符阻止「已知格式」的機密出站，不保證沒有任何敏感內容出站。
 - 防護記錄與 AI 上下文版本紀錄只在這台裝置上：清除網站資料或換裝置就會消失。
 - 目前沒有第三方安全稽核報告。

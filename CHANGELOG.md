@@ -4,6 +4,44 @@
 
 What has shipped in the Toolowner web app (https://toolownert1.pages.dev), newest first. Every feature comes with its boundary; anything marked **Beta** is still being checked on real devices. The full list is on the [features page](https://toolowner.pages.dev/features).
 
+## 2 December 2026
+
+### New
+- **LAN transfer pairs with one 6-digit code (Beta).** The sender shows a code (`XXX-XXX`, valid 5 minutes) and its QR; the receiver types or scans it and joins at once, with no Offer / Answer to copy by hand. The screen says it plainly: only the encrypted handshake is relayed, files never pass through a server.
+- **Manual exchange kept as the offline fallback.** "Exchange connection codes manually (works offline)" is folded under the code; when the relay is unavailable, a short alert opens it in one tap.
+- **My Note: section tools fold away on phones.** In Sections, math and shield lines, the reminder, contents, related notes and "AI tidy this section" sit behind one row, folded by default under 768 px and open on wider screens. At 360 px the writing area grows from 230 px to 404 px; Previous · All · Next always stay in view, and a running AI tidy-up keeps its place while folded.
+
+### Security
+- **The relay sees no plaintext and keeps nothing.** The code is stretched with PBKDF2-SHA-256 (150,000 iterations); HKDF then derives an opaque channel name and a separate AES-256-GCM key for the handshake, each message with a fresh IV. The relay is a live broadcast with no table and no storage, left as soon as the devices connect, on cancel or on timeout. Files still go only over the local DataChannel with the existing ECDH + AES-256-GCM session key.
+- **Limit, stated plainly.** Six digits are a million combinations: someone watching the relay could try them offline within the 5 minutes. PBKDF2 slows this; it does not rule it out. Use the manual exchange when you need the stronger guarantee.
+
+## 1 December 2026
+
+### New
+- **Pair a new device with a QR code or a one-time pairing code (Beta).** On an approved device, "Show pairing code" shows a short-link QR and the same 8-character code (`XXXX-XXXX`, 5-minute countdown, copy button). The waiting device opens the link and presses Pair once, or pastes the code (spaces, hyphens and full-width characters are fine). The previous approval link stays under Advanced.
+- **QR codes a phone camera can read.** Plain white ground and black modules on every theme, a four-module quiet zone, level M error correction and at least 200 px.
+- **Devices and sync never fail silently.** Approve, Remove and Sync now show that they are working, time out after 15 seconds and say why when they fail (offline, sign-in expired, device not approved, device limit reached, storage full) and what to do next.
+- **Phone to computer handoff.** With sync on, what you capture on the phone (OCR text, shared links, quick jots) is on the computer to keep writing, and a long read saved at the desk is there on the phone. "What syncs" is ticked item by item; "Turn all on" leaves the clipboard out.
+- **A calmer workspace.** One primary colour, one page title per page, four plain first tasks on a phone's first screen, and pinned tools that wait for hover on desktop.
+
+### Security
+- **Pairing codes are hashed, single-use and locked out.** The server keeps only a SHA-256 hash bound to the account, one live code per account, expired after 5 minutes by the server's clock, deleted on the first correct use and void after 5 wrong tries. In the QR link the code sits after `#`, so browsers never send it; it is removed from the address bar at once.
+- **No key moves.** The new device has already opened the Vault Key with your sync passphrase; the code only stands in for tapping Approve.
+
+## 30 November 2026
+
+### New
+- **My Note: your reading place is kept.** Edit from a note you are reading, or Back to writing from the preview, puts the caret at the start of the paragraph you were reading.
+- **Share to Bookmarks.** Links shared from other apps on Android land in Bookmarks (http / https only); a link you already have opens its card instead of a duplicate.
+
+## 29 November 2026
+
+### New
+- **A password lock per note and bookmark.** Set a password and the text is sealed with AES-256-GCM (PBKDF2-HMAC-SHA-256, 600,000 iterations, a fresh salt and IV). The title you choose, tags, colour, pin and dates stay visible; the text stays out of search, AI, exports and sync in the clear. The password is never stored and cannot be recovered.
+- **Google Keep import.** A Takeout `.zip` or `.json`: titles, text, checklists as to-dos, labels, pins, created time and colours, with a preview of new, duplicate and skipped notes. Trashed notes are left out; images are not imported yet.
+- **Bookmarks as their own section.** Paste a link to save it with a readable snapshot, categories and tags, auto-tag rules, saved searches, Raindrop / RSS / OPML in and out, and a full backup with images.
+- **Nested to-dos** with a "(N) completed" fold.
+
 ## 28 November 2026
 
 ### New
@@ -69,6 +107,44 @@ What has shipped in the Toolowner web app (https://toolownert1.pages.dev), newes
 # 更新日誌（繁體中文）
 
 Toolowner 體驗版（https://toolownert1.pages.dev）已上線的內容，由新到舊。每一項都附上邊界；標了 **Beta** 的仍在實機驗證。完整清單請見[全部功能](https://toolowner.pages.dev/features)。
+
+## 2026 年 12 月 2 日
+
+### 新增
+- **區網直傳改用一組 6 碼配對（Beta）。** 傳送端顯示配對碼（`XXX-XXX`，5 分鐘有效）與它的 QR；接收端輸入或掃描就立即加入，不必再手動複製 Offer／Answer。畫面直接寫明：只轉發加密過的握手，檔案從不經過伺服器。
+- **保留手動交換作為無外網備援。** 「手動交換連線碼（無外網備援）」收在配對碼下方；中繼無法使用時，提示列可一鍵展開。
+- **My Note：手機上的分塊工具可收起。** 分塊模式的算式與防窺、提醒、目錄、相關筆記與「AI 整理這一塊」收進一列，768px 以下預設收起、較寬的螢幕預設展開。360px 下編輯區從 230px 增加到 404px；「上一塊 · 全部 · 下一塊」始終可見，收起時正在執行的 AI 整理也不會中斷。
+
+### 安全
+- **中繼看不到明文，也不保存任何東西。** 配對碼先以 PBKDF2-SHA-256（15 萬次）延展，再用 HKDF 分別衍生不透明的頻道名稱與握手用的 AES-256-GCM 金鑰，每則訊息使用新的 IV。中繼是即時廣播，沒有資料表、不儲存；兩端連上、取消或逾時就立即離開。檔案仍只走區網 DataChannel，沿用原本的 ECDH + AES-256-GCM 金鑰。
+- **限制直接說。** 6 碼只有一百萬種組合，能監看中繼的人可以在 5 分鐘內離線嘗試；PBKDF2 只能讓它變慢，不能排除。需要更強保證時請用手動交換。
+
+## 2026 年 12 月 1 日
+
+### 新增
+- **用 QR 或一次性配對碼加入新裝置（Beta）。** 已核准的裝置按「顯示配對碼」，畫面出現短連結 QR 與同一組 8 碼配對碼（`XXXX-XXXX`，5 分鐘倒數，可複製）。等待中的裝置開啟連結按一次「配對」，或貼上配對碼（空白、連字號、全形字都可以）。原本的核准連結保留在「進階模式」。
+- **手機相機讀得到的 QR。** 每種主題都是純白底、黑色模組，四格留白、M 級容錯，至少 200px。
+- **裝置與同步不再默默失敗。** 核准、移除與「立即同步」會顯示處理中、15 秒逾時，失敗時說明原因（離線、登入過期、裝置未核准、裝置數已達上限、空間不足）與下一步。
+- **手機採集，電腦接手。** 開啟同步後，手機上採集的內容（OCR 文字、分享的連結、速記）在電腦上可以直接接著寫；電腦存的長文，手機上也讀得到。「同步內容」可逐項勾選，「全部開啟」不含剪貼簿。
+- **更安靜的工作區。** 統一主色與頁面標題、手機首屏四個簡單的起始任務、桌面版的釘選鈕在滑過時才出現。
+
+### 安全
+- **配對碼只存雜湊、用一次即失效、錯誤鎖定。** 伺服器只存綁定帳號的 SHA-256 雜湊，每個帳號同時只有一組有效的碼；以伺服器時間 5 分鐘到期，正確使用一次即刪除，錯 5 次作廢。QR 連結中的碼放在 `#` 之後，瀏覽器不會送出，頁面讀到後立即從網址列移除。
+- **沒有任何金鑰移動。** 新裝置在這之前已用你的同步密碼解開保險庫金鑰；配對碼只代替「按下核准」。
+
+## 2026 年 11 月 30 日
+
+### 新增
+- **My Note：保留閱讀位置。** 從正在閱讀的筆記按「編輯」，或從預覽回到寫作，游標會停在你正在讀的那一段開頭。
+- **分享到收藏。** 在 Android 其他 App 分享的連結會存進收藏（只收 http／https）；已經存過的連結會直接打開原本那張卡片，不會重複。
+
+## 2026 年 11 月 29 日
+
+### 新增
+- **單篇筆記與收藏的密碼鎖。** 設定密碼後，內文以 AES-256-GCM 封存（PBKDF2-HMAC-SHA-256 迭代 600,000 次，每次都有新的 salt 與 IV）。你選的標題、標籤、顏色、釘選與日期仍看得到；內文不會以明文出現在搜尋、AI、匯出與同步裡。密碼不會存放在任何地方，忘記無法復原。
+- **Google Keep 匯入。** Takeout 的 `.zip` 或 `.json`：標題、內文、核取清單（轉成待辦）、標籤、釘選、建立時間與顏色，匯入前先預覽新增、重複與略過的數量。垃圾桶裡的筆記不匯入；圖片暫不匯入。
+- **收藏成為獨立分頁。** 貼上連結即可存下可閱讀的快照，支援分類與標籤、自動標籤規則、動態收藏集、Raindrop／RSS／OPML 匯入匯出，以及含圖片的完整備份。
+- **巢狀待辦**，全部完成的群組收進「(N) 已完成項目」。
 
 ## 2026 年 11 月 28 日
 
