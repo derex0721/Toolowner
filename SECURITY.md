@@ -37,11 +37,23 @@ Sync is optional and off until you turn it on. Encryption and decryption happen 
 | **Locking the key** | The Vault Key is wrapped with AES-GCM under both locks; only the locked copies reach the server. There is no password verifier on the server to attack. |
 | **On the device** | The Vault Key is a non-exportable key object; its raw bytes exist only while unlocking. |
 | **New devices** | A new device unlocks the Vault Key itself with the passphrase or recovery key, then waits for approval: an already approved device taps Approve, or shows a one-time pairing code (Beta) that the new device scans or pastes. |
+| **Compression (Beta)** | Since 3 December 2026, a record of 512 bytes or more is gzipped on the device (the browser's own `CompressionStream`, only when smaller) before AES-256-GCM. The compressed flag sits inside the encrypted, authenticated frame; decompression stops at the 4 MiB record limit; earlier records open with no migration. CRIME-style attacks do not apply: each record holds only your own data, sealed on your device, with its size padded into buckets. |
 | **Pairing codes (Beta)** | 8 characters, shown with a plain white QR. The server keeps only a SHA-256 hash bound to the account (one live code per account), expires it after 5 minutes, deletes it on the first correct use and voids it after 5 wrong tries. In the QR link the code sits after `#`, so it never reaches a server log. It carries no key. |
 
 **What the server can see (metadata):** your sign-in identity and plan, opaque collection labels (not names), record sizes padded into buckets, one-way record ids, random device ids and sync timestamps. Device names are encrypted before upload. The server never sees the content.
 
 **LAN direct transfer (Beta)** needs no account. Two devices on the same network find each other with a one-time 6-digit code (valid 5 minutes) or its QR code. A relay forwards only the encrypted handshake: the code is stretched with PBKDF2-SHA-256 (150,000 iterations) and HKDF derives an opaque channel name and a separate AES-256-GCM key, so the relay sees no plaintext, and it stores nothing. The file itself makes a one-time key per connection with ECDH, is sealed with AES-256-GCM, checked with a SHA-256 hash on arrival and goes only over the local network, never through a server, and never touches the sync key. A manual exchange of connection codes works with no internet and no relay at all.
+
+## Web app security headers
+
+Every response from https://app.toolowner.com carries a Content-Security-Policy (`default-src 'none'`, `frame-ancestors 'none'`, no wildcard sources), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` (the app stays out of search results), and since 3 December 2026:
+
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains`
+- `Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), browsing-topics=()`: the microphone is kept for voice input; photographing a pairing code uses the system's photo picker, not the camera permission.
+
+**Visual editor preview.** Pages are previewed in a sandboxed frame with no origin, under a policy that allows only the editor's own script. Since 3 December 2026 that policy is always placed before any page markup, so a script put before `<head>` (or with `<head>` hidden in a comment or attribute) no longer runs. Exported pages are unchanged.
+
+**Persistent local storage.** The web app asks the browser once to keep its data persistent (`navigator.storage.persist()`). It is a request: the browser may decline, and clearing site data still deletes local data.
 
 ## Before anything goes to an outside AI
 
@@ -81,6 +93,8 @@ Open your browser's developer tools (F12, or ⌥⌘I on a Mac), go to the **Netw
 - The 6-digit LAN code has a million combinations. Someone watching the relay could try them offline to find the channel; PBKDF2 and the 5-minute life slow this but do not rule it out, and a correct guess in time could in theory impersonate one end. The manual exchange avoids the relay entirely. Guest networks or AP isolation may block direct transfer.
 - Masking before outside AI is rule-based. A secret in a shape the rules do not know (a password written out in words, for example) is not found. The placeholders keep known shapes from leaving; they do not prove that nothing sensitive leaves.
 - The guard log and the AI context version history live only on this device: clearing site data or changing devices removes them.
+- A compressed sync record can be read only by devices updated to the 3 December 2026 build or later; older builds skip it (no misreading, no damage) until they are updated.
+- Persistent storage is a request the browser may decline.
 - No third-party security audit report is available at this time.
 - A compromised device or browser is out of scope: local data can be read in that case too.
 
@@ -123,11 +137,23 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 | **上鎖金鑰** | 保險庫金鑰以 AES-GCM 分別用兩把鎖上鎖，伺服器只收到上鎖的版本；伺服器上沒有可供攻擊的密碼驗證值。 |
 | **裝置上** | 保險庫金鑰是不可匯出的金鑰物件，原始位元組只在解鎖的瞬間存在。 |
 | **新裝置** | 新裝置用同步密碼或復原金鑰自己解開保險庫金鑰，再等待核准：由一台已核准的裝置按下「核准」，或顯示一次性配對碼（Beta）讓新裝置掃描或貼上。 |
+| **壓縮（Beta）** | 自 2026 年 12 月 3 日起，512 位元組以上的紀錄在裝置上先以 gzip 壓縮（瀏覽器內建的 `CompressionStream`，變小才用）再以 AES-256-GCM 加密。「已壓縮」標記在加密與驗證範圍內；解壓超過單筆上限 4 MiB 即中止；先前的紀錄免遷移。CRIME 類攻擊不適用：每筆紀錄只有你自己的資料、在你的裝置上封存，大小另外補齊到級距。 |
 | **配對碼（Beta）** | 8 碼，搭配純白 QR 顯示。伺服器只存綁定帳號的 SHA-256 雜湊（每個帳號同時只有一組），5 分鐘到期、正確使用一次即刪除、錯 5 次作廢。QR 連結中的碼放在 `#` 之後，不會進入伺服器紀錄。配對碼不含任何金鑰。 |
 
 **伺服器看得到的（metadata）：**你的登入身分與方案、不透明的類別標籤（不是名稱）、補齊級距後的記錄大小、單向的記錄 ID、隨機的裝置 ID 與同步時間。裝置名稱在上傳前已加密。伺服器看不到內容。
 
 **區域網路直傳（Beta）**：不需要帳號。同一網段的兩台裝置用一次性 6 碼（5 分鐘有效）或它的 QR Code 找到彼此。中繼只轉發加密過的握手：配對碼以 PBKDF2-SHA-256（15 萬次）延展，再用 HKDF 衍生不透明的頻道名稱與獨立的 AES-256-GCM 金鑰，中繼看不到明文，也不保存任何東西。檔案本身每次連線以 ECDH 產生一次性金鑰、以 AES-256-GCM 加密、收到後驗證 SHA-256，只走區網、不經過任何伺服器，也不會碰到同步金鑰。沒有外網時可手動交換連線碼，完全不經中繼。
+
+## 網頁版安全標頭
+
+https://app.toolowner.com 的每個回應都帶有 Content-Security-Policy（`default-src 'none'`、`frame-ancestors 'none'`、沒有萬用字元來源）、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`、`X-Robots-Tag: noindex, nofollow`（網頁版不進搜尋結果），並自 2026 年 12 月 3 日起加上：
+
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains`
+- `Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), browsing-topics=()`：麥克風保留給語音輸入；拍配對碼用系統的拍照選檔，不需要相機權限。
+
+**視覺化編輯器預覽。** 頁面在沒有來源的 sandbox 框架中預覽，並套用只允許編輯器自己腳本的政策。自 2026 年 12 月 3 日起，這個政策一律插在頁面任何標記之前，放在 `<head>` 之前（或把 `<head>` 藏在註解、屬性裡）的腳本不再執行。匯出的頁面內容不變。
+
+**本機持久保存。** 網頁版會向瀏覽器請求一次持久保存（`navigator.storage.persist()`）。這只是請求：瀏覽器可以不答應，清除網站資料仍會刪除本機資料。
 
 ## 送到外部 AI 之前
 
@@ -167,5 +193,7 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 - 區網直傳的 6 碼只有一百萬種組合。能監看中繼的人可以離線逐一嘗試來對應頻道；PBKDF2 與 5 分鐘壽命只讓它變慢、不能排除，若在時限內猜中，理論上可冒充一端。手動交換完全不經中繼。訪客網路或 AP 隔離也可能擋下直傳。
 - 送外部 AI 前的遮罩是規則式的。規則不認得的機密格式（例如用文字寫出的密碼）不會被找到。佔位符阻止「已知格式」的機密出站，不保證沒有任何敏感內容出站。
 - 防護記錄與 AI 上下文版本紀錄只在這台裝置上：清除網站資料或換裝置就會消失。
+- 壓縮過的同步紀錄，要等裝置更新到 2026 年 12 月 3 日之後的版本才讀得到；舊版會先略過（不誤讀、不寫壞）。
+- 持久保存是向瀏覽器提出的請求，瀏覽器可以不答應。
 - 目前沒有第三方安全稽核報告。
 - 裝置或瀏覽器本身遭入侵不在保護範圍內，這種情況下本機資料一樣會被讀取。

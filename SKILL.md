@@ -5,7 +5,7 @@ description: Use the local toolowner CLI to split, join and work out the math in
 
 # toolowner CLI
 
-`toolowner` is Toolowner's companion command line. It runs the same Way Core functions the app uses, on this computer only. It makes no network request and reads no sign-in session, API key or cloud setting.
+`toolowner` is Toolowner's companion command line. It runs the same local functions the app uses, on this computer only. It makes no network request and reads no sign-in session, API key or cloud setting.
 
 ## Install
 

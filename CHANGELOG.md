@@ -9,6 +9,16 @@ What has shipped in the Toolowner web app (https://app.toolowner.com), newest fi
 ### New
 - **Official domains.** The website is now https://toolowner.com and the web app https://app.toolowner.com. Contact: support@toolowner.com.
 - **Companion CLI v1.0.0 on npm.** `npm install -g toolowner` (Node.js 22.18 or newer, no dependencies, no network request). The same build is on GitHub Releases (tag `cli-v1.0.0`) as `.tgz`, `.tar.gz` and `.zip`, checked against `SHA256SUMS.txt`. It contains only the CLI and the local functions it calls (My Note sections and math, the link card, the guard scan, undo receipts); no sync, cloud, key or app code. See [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md).
+- **"Across devices" at the top of Settings.** One card, three needs: *Sync automatically* (notes, bookmarks and clipboard, end-to-end encrypted), *Send on the same Wi-Fi* (no account, device to device, never through a server) and *Take an offline copy* (an encrypted `.zip` or `.json`). Each leads straight to the Account page or the right section of Settings › Backup & restore; nothing new behind it.
+- **Your two passwords, side by side.** Settings › Privacy & security and the sync passphrase / unlock screens explain both in plain words: the **master password** (this device) is optional, locks the data on this device and is asked each time it opens here; the **sync passphrase** encrypts what goes to the cloud and is typed once on each new device. They are separate. No cryptography or key flow changed.
+- **A quiet nudge from phone to computer.** On a phone with sync off, right after you add a note or finish reading text from a photo, one line above the bottom tabs says it is saved on this device and that encrypted sync lets you pick it up on the computer. At most once per visit, "Got it" closes it for good, the install banner comes first, and it covers nothing.
+- **My Note on phones.** Page view now folds its extras (contents, the math / shield / `.ics` tools and related older notes) behind the same row as Sections: folded under 768 px, open on wider screens, kept when you switch views. At 360 px the writing area in Page grows from 319 px to 473 px. The tag strip is one row that scrolls sideways, and "Translate to Agent format" sits at the right end of the My Note title row. A tap on the tools no longer brings up the phone keyboard toolbar mid-tap.
+
+### Security
+- **Sync compresses, then encrypts (Beta).** Records of 512 bytes or more are gzipped on your device with the browser's own `CompressionStream`, only when that makes them smaller, then sealed with AES-256-GCM as before. Measured ciphertext is roughly 2–6× smaller depending on content (about 2× for Chinese Markdown, about 6× for JSON); smaller records are unchanged. The "compressed" flag sits inside the encrypted, authenticated frame. Earlier records open with no migration; a device not yet updated skips compressed records (it never misreads or damages them) until it is. Decompression stops at the 4 MiB record limit, so a crafted record cannot exhaust memory. No dependency was added.
+- **Local data kept from automatic clean-up.** The web app asks the browser once to keep its data persistent (`navigator.storage.persist()`), with no prompt of its own; the answer shows as a `Storage:` line in "Copy debug info". The browser may decline, and clearing site data still deletes it: keep encrypted backups.
+- **Web app headers.** https://app.toolowner.com now sends `Strict-Transport-Security: max-age=31536000; includeSubDomains`, a `Permissions-Policy` that turns off camera, geolocation, payment, USB, serial, HID, MIDI, display capture and browsing-topics (the microphone stays for voice input), and `X-Robots-Tag: noindex, nofollow`, next to the existing CSP, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and `nosniff`.
+- **Visual editor preview fixed.** A page script placed before `<head>` (or with `<head>` hidden in a comment or attribute) could run in the preview before its script policy applied. The policy now always comes before any page markup; exported pages are unchanged.
 
 ## 2 December 2026
 
@@ -119,6 +129,16 @@ Toolowner 體驗版（https://app.toolowner.com）已上線的內容，由新到
 ### 新增
 - **正式網域。** 官網改為 https://toolowner.com，網頁版改為 https://app.toolowner.com。聯絡信箱：support@toolowner.com。
 - **伴侶 CLI v1.0.0 上架 npm。** `npm install -g toolowner`（Node.js 22.18 以上，零相依、不發出任何網路請求）。同一份建置也在 GitHub Releases（標籤 `cli-v1.0.0`），提供 `.tgz`、`.tar.gz` 與 `.zip`，可用 `SHA256SUMS.txt` 核對。內容只有 CLI 與它呼叫的本機函式（My Note 分塊與算式、連結名片、guard 脫敏、undo receipt），不含同步、雲端、金鑰或 App 程式碼。請見 [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md)。
+- **設定頂部的「跨裝置與備份」。** 一張卡、三種需求：「隨時自動同步」（筆記、收藏、剪貼簿，端對端加密）、「臨時同區網互傳」（免帳號，點對點直傳，不經伺服器）、「離線封存帶走」（`.zip`／`.json` 加密檔）。點了直接到帳號頁或 **設定 › 備份與還原** 的對應區段；背後沒有新功能，只是更好找。
+- **兩組密碼並排說清楚。** **設定 › 隱私與安全**、同步密碼與解鎖畫面都白話對照：**主密碼（本機保險庫）** 是選用的，鎖住這台裝置上的資料、每次在這台裝置開啟時輸入；**同步密碼** 加密送上雲端的資料，每台新裝置第一次連上時輸入一次。兩組各自獨立，加密方式與金鑰流程都沒有改變。
+- **手機記下、電腦接手的溫和提醒。** 在手機上、尚未開啟同步，而且剛新增筆記或完成拍照辨識時，底部分頁上方出現一行「已存在這支裝置；開啟加密同步即可在電腦直接接手」。每次造訪最多一次，按「知道了」就永久關閉；安裝提示優先，不遮住任何內容。
+- **My Note 行動版。** 整頁模式的輔助區（目錄、算式／防窺／`.ics` 等常用工具、相關舊筆記）也和分塊模式一樣收進一列：768px 以下預設收起、較寬的螢幕展開，切換模式時保持。360px 下整頁的編輯區從 319px 增加到 473px。標籤列改為一行橫向滑動；「轉譯為 Agent 格式」移到「My Note」標題列右側。點工具列時不會再中途叫出手機鍵盤工具列。
+
+### 安全
+- **同步先壓縮再加密（Beta）。** 512 位元組以上的紀錄，先在你的裝置上用瀏覽器內建的 `CompressionStream` 以 gzip 壓縮、確定變小才用，再照舊以 AES-256-GCM 加密。實測密文依內容小約 2–6 倍（中文 Markdown 約 2 倍、JSON 約 6 倍），較小的紀錄不變。「已壓縮」的標記在加密與驗證範圍內。先前的紀錄免遷移照常開啟；尚未更新的舊版裝置會先略過壓縮紀錄（不誤讀、不寫壞），更新後即可讀取。解壓一超過單筆上限 4 MiB 就中止，防止惡意紀錄耗盡記憶體。不新增任何相依套件。
+- **本機資料不被輕易清除。** 網頁版會向瀏覽器請求一次持久保存（`navigator.storage.persist()`），不跳任何視窗；結果只出現在「複製除錯資訊」的 `Storage:` 一行。瀏覽器可以不答應，自己清除網站資料時仍會刪除，請定期建立加密備份。
+- **網頁版安全標頭。** https://app.toolowner.com 新增 `Strict-Transport-Security: max-age=31536000; includeSubDomains`、關閉相機、定位、付款、USB、序列埠、HID、MIDI、螢幕擷取與 browsing-topics 的 `Permissions-Policy`（麥克風保留給語音輸入），以及 `X-Robots-Tag: noindex, nofollow`；原有的 CSP、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer` 與 `nosniff` 照舊。
+- **修正視覺化編輯器預覽。** 頁面把腳本放在 `<head>` 之前（或把 `<head>` 藏在註解、屬性裡）時，腳本可能比預覽的政策先執行。現在政策一律插在頁面任何標記之前；匯出的頁面內容不變。
 
 ## 2026 年 12 月 2 日
 

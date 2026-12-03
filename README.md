@@ -74,6 +74,11 @@ Most AI tools send everything to a server and bill you per request. Toolowner do
 - **LAN transfer with a 6-digit code (Beta).** No account, no copying connection codes: type 6 digits or scan a QR. Only the encrypted handshake is relayed and nothing is stored; files go only over your local network. A manual exchange still works with no internet.
 - **Pair a new device with one scan (Beta).** A plain white 200 px QR and an 8-character one-time code. The server keeps only a hash; the code expires in 5 minutes, works once and is void after 5 wrong tries. It carries no key.
 - **My Note on phones.** Section tools fold away, your reading place is kept when you start editing, per-note password locks and Google Keep import.
+- **"Across devices" in Settings.** One card at the top: sync automatically, send on the same Wi-Fi, or take an encrypted offline copy. The master password (this device) and the sync passphrase are explained side by side.
+- **Phone → computer nudge.** On a phone with sync off, one quiet line after you save something, at most once per visit.
+- **Smaller encrypted sync (Beta).** Records are gzipped on your device before AES-256-GCM: roughly 2–6× less ciphertext depending on content, older records open with no migration.
+- **Page view folds too.** In My Note's Page view the contents, tools and related notes fold away on phones, like Sections; the tag strip scrolls sideways.
+- **Official domains and the CLI on npm.** [toolowner.com](https://toolowner.com) and [app.toolowner.com](https://app.toolowner.com) (with HSTS and a Permissions-Policy); `npm install -g toolowner` (v1.0.0).
 
 The step-by-step guide is in **[docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md)**.
 
