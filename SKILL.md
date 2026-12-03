@@ -7,6 +7,15 @@ description: Use the local toolowner CLI to split, join and work out the math in
 
 `toolowner` is Toolowner's companion command line. It runs the same Way Core functions the app uses, on this computer only. It makes no network request and reads no sign-in session, API key or cloud setting.
 
+## Install
+
+```sh
+npm install -g toolowner
+toolowner --version
+```
+
+Node.js 22.18 or newer. Other ways (GitHub Releases, checksums, no install) are in `INSTALL_FOR_AGENTS.md`.
+
 ## When to use it
 
 | Task | Command |

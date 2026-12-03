@@ -2,7 +2,13 @@
 
 **English** · [繁體中文](#更新日誌繁體中文)
 
-What has shipped in the Toolowner web app (https://toolownert1.pages.dev), newest first. Every feature comes with its boundary; anything marked **Beta** is still being checked on real devices. The full list is on the [features page](https://toolowner.pages.dev/features).
+What has shipped in the Toolowner web app (https://app.toolowner.com), newest first. Every feature comes with its boundary; anything marked **Beta** is still being checked on real devices. The full list is on the [features page](https://toolowner.com/features).
+
+## 3 December 2026
+
+### New
+- **Official domains.** The website is now https://toolowner.com and the web app https://app.toolowner.com. Contact: support@toolowner.com.
+- **Companion CLI v1.0.0 on npm.** `npm install -g toolowner` (Node.js 22.18 or newer, no dependencies, no network request). The same build is on GitHub Releases (tag `cli-v1.0.0`) as `.tgz`, `.tar.gz` and `.zip`, checked against `SHA256SUMS.txt`. It contains only the CLI and the local functions it calls (My Note sections and math, the link card, the guard scan, undo receipts); no sync, cloud, key or app code. See [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md).
 
 ## 2 December 2026
 
@@ -106,7 +112,13 @@ What has shipped in the Toolowner web app (https://toolownert1.pages.dev), newes
 
 # 更新日誌（繁體中文）
 
-Toolowner 體驗版（https://toolownert1.pages.dev）已上線的內容，由新到舊。每一項都附上邊界；標了 **Beta** 的仍在實機驗證。完整清單請見[全部功能](https://toolowner.pages.dev/features)。
+Toolowner 體驗版（https://app.toolowner.com）已上線的內容，由新到舊。每一項都附上邊界；標了 **Beta** 的仍在實機驗證。完整清單請見[全部功能](https://toolowner.com/features)。
+
+## 2026 年 12 月 3 日
+
+### 新增
+- **正式網域。** 官網改為 https://toolowner.com，網頁版改為 https://app.toolowner.com。聯絡信箱：support@toolowner.com。
+- **伴侶 CLI v1.0.0 上架 npm。** `npm install -g toolowner`（Node.js 22.18 以上，零相依、不發出任何網路請求）。同一份建置也在 GitHub Releases（標籤 `cli-v1.0.0`），提供 `.tgz`、`.tar.gz` 與 `.zip`，可用 `SHA256SUMS.txt` 核對。內容只有 CLI 與它呼叫的本機函式（My Note 分塊與算式、連結名片、guard 脫敏、undo receipt），不含同步、雲端、金鑰或 App 程式碼。請見 [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md)。
 
 ## 2026 年 12 月 2 日
 

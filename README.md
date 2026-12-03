@@ -1,7 +1,7 @@
 <div align="center">
 
-<a href="https://toolowner.pages.dev">
-  <img src="https://toolowner.pages.dev/icons/icon-192.png" width="96" height="96" alt="Toolowner">
+<a href="https://toolowner.com">
+  <img src="https://toolowner.com/icons/icon-192.png" width="96" height="96" alt="Toolowner">
 </a>
 
 <h1>Toolowner</h1>
@@ -14,17 +14,17 @@ A local-first personal capability layer: tools, notes and chat in one private wo
 </p>
 
 <p>
-  <a href="https://toolowner.pages.dev"><img alt="Website" src="https://img.shields.io/badge/website-toolowner.pages.dev-1B1E1C?style=flat-square"></a>
-  <a href="https://toolownert1.pages.dev"><img alt="Try the web app" src="https://img.shields.io/badge/web%20app-try%20it-2E6A4E?style=flat-square"></a>
+  <a href="https://toolowner.com"><img alt="Website" src="https://img.shields.io/badge/website-toolowner.com-1B1E1C?style=flat-square"></a>
+  <a href="https://app.toolowner.com"><img alt="Try the web app" src="https://img.shields.io/badge/web%20app-try%20it-2E6A4E?style=flat-square"></a>
   <a href="LICENSE"><img alt="License: proprietary" src="https://img.shields.io/badge/license-proprietary-675E56?style=flat-square"></a>
   <a href="SECURITY.md"><img alt="End-to-end encrypted sync" src="https://img.shields.io/badge/sync-AES--256--GCM%20E2EE-4A33B3?style=flat-square"></a>
   <a href="https://buymeacoffee.com/derexlee"><img alt="Buy me a coffee" src="https://img.shields.io/badge/support-buy%20me%20a%20coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=1B1E1C"></a>
 </p>
 
 <p>
-  <a href="https://toolowner.pages.dev"><b>Website →</b></a>
+  <a href="https://toolowner.com"><b>Website →</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://toolownert1.pages.dev"><b>Open the web app: sign in or use an invite link →</b></a>
+  <a href="https://app.toolowner.com"><b>Open the web app: sign in or use an invite link →</b></a>
 </p>
 
 </div>
@@ -40,11 +40,12 @@ A local-first personal capability layer: tools, notes and chat in one private wo
 
 | | |
 | --- | --- |
-| 🌐 **Website** | [toolowner.pages.dev](https://toolowner.pages.dev) |
+| 🌐 **Website** | [toolowner.com](https://toolowner.com) |
 | 📘 **Product guide** (Traditional Chinese) | [docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md): getting started, every workspace, cross-device scenarios, FAQ |
-| 🔒 **Security** | [Security & privacy whitepaper](https://toolowner.pages.dev/security) · [SECURITY.md](SECURITY.md) |
+| 🔒 **Security** | [Security & privacy whitepaper](https://toolowner.com/security) · [SECURITY.md](SECURITY.md) |
 | 🤖 **For agents** | [SKILL.md](SKILL.md) · [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md) |
 | 📝 **What's new** | [CHANGELOG.md](CHANGELOG.md) |
+| ✉️ **Contact** | [support@toolowner.com](mailto:support@toolowner.com) |
 
 ## Why Toolowner
 
@@ -89,9 +90,9 @@ The step-by-step guide is in **[docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md)**.
 - **Backup routes that rest.** With your own API key and backups set up, a route that answers 429, a server error or nothing in time rests for a while, and the next call starts with one that is not resting. It only reorders the routes you approved.
 - **Version history for the AI context.** What you attach to a chat keeps up to 20 versions on this device: compare any of them with what is on screen, and restore one (what you had is kept as a version first). It is never synced, and it is encrypted with your master password when you have set one.
 - **Guard log.** Settings › Privacy lists the last 50 outside-AI calls as counts only (route, how many items were masked, tier, check result), never their content.
-- **Companion CLI for agents (v1 spec).** `toolowner note split / join / eval`, `toolowner card build`, `toolowner guard scan` and `toolowner undo`: the app's own My Note, link-card and masking functions on the command line, offline, with `--dry-run`, `--schema`, JSON output and an undo receipt for every file it writes. See [SKILL.md](SKILL.md) and [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md).
+- **Companion CLI for agents (v1).** `toolowner note split / join / eval`, `toolowner card build`, `toolowner guard scan` and `toolowner undo`: the app's own My Note, link-card and masking functions on the command line, offline, with `--dry-run`, `--schema`, JSON output and an undo receipt for every file it writes. Install with `npm install -g toolowner` (Node.js 22.18+, no dependencies; also on [GitHub Releases](https://github.com/derex0721/Toolowner/releases/tag/cli-v1.0.0)). See [SKILL.md](SKILL.md) and [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md).
 
-More: PDF and Excel merging, image and video compression, ZIP packing, JSON formatting, Chinese conversion, OCR, personal-data masking and link cleaning, slash commands, reusable recipes, and your own AI provider (OpenAI, Anthropic, Google Gemini, OpenRouter or a model on your own machine). The full list, each with its boundary, is on the [features page](https://toolowner.pages.dev/features).
+More: PDF and Excel merging, image and video compression, ZIP packing, JSON formatting, Chinese conversion, OCR, personal-data masking and link cleaning, slash commands, reusable recipes, and your own AI provider (OpenAI, Anthropic, Google Gemini, OpenRouter or a model on your own machine). The full list, each with its boundary, is on the [features page](https://toolowner.com/features).
 
 ## Privacy and security at a glance
 
@@ -101,7 +102,7 @@ More: PDF and Excel merging, image and video compression, ZIP packing, JSON form
 - **No ads, no tracking.** No third-party analytics or tracking scripts. Content goes to an outside AI only when you set one up yourself (BYO API) and approve the call.
 - **Stated plainly:** with sync on, the server can see your sign-in identity and plan, opaque collection labels, padded record sizes, record and device ids, and sync timestamps; never the content or the device names.
 
-Details, known limits and how to check all of this yourself with your browser's Network panel: **[SECURITY.md](SECURITY.md)** and the [security & privacy whitepaper](https://toolowner.pages.dev/security).
+Details, known limits and how to check all of this yourself with your browser's Network panel: **[SECURITY.md](SECURITY.md)** and the [security & privacy whitepaper](https://toolowner.com/security).
 
 ## Report a problem or suggest a feature
 
@@ -122,4 +123,4 @@ More ways to support (OEN, ECPay) are coming.
 
 ## License
 
-Copyright © 2026 Toolowner. All rights reserved. Toolowner is proprietary software; nothing in this repository grants a licence to the product or its source code. See [LICENSE](LICENSE).
+Copyright © 2026 Toolowner. All rights reserved. Toolowner is proprietary software; nothing in this repository grants a licence to the product or its source code. See [LICENSE](LICENSE). The companion CLI carries its own `LICENSE`: free to install and run unmodified.

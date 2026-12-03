@@ -1,7 +1,7 @@
 <div align="center">
 
-<a href="https://toolowner.pages.dev">
-  <img src="https://toolowner.pages.dev/icons/icon-192.png" width="96" height="96" alt="Toolowner">
+<a href="https://toolowner.com">
+  <img src="https://toolowner.com/icons/icon-192.png" width="96" height="96" alt="Toolowner">
 </a>
 
 <h1>Toolowner</h1>
@@ -14,17 +14,17 @@
 </p>
 
 <p>
-  <a href="https://toolowner.pages.dev"><img alt="官網" src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-toolowner.pages.dev-1B1E1C?style=flat-square"></a>
-  <a href="https://toolownert1.pages.dev"><img alt="體驗版" src="https://img.shields.io/badge/%E9%AB%94%E9%A9%97%E7%89%88-%E7%AB%8B%E5%8D%B3%E8%A9%A6%E7%94%A8-2E6A4E?style=flat-square"></a>
+  <a href="https://toolowner.com"><img alt="官網" src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-toolowner.com-1B1E1C?style=flat-square"></a>
+  <a href="https://app.toolowner.com"><img alt="體驗版" src="https://img.shields.io/badge/%E9%AB%94%E9%A9%97%E7%89%88-%E7%AB%8B%E5%8D%B3%E8%A9%A6%E7%94%A8-2E6A4E?style=flat-square"></a>
   <a href="LICENSE"><img alt="授權：封閉原始碼" src="https://img.shields.io/badge/%E6%8E%88%E6%AC%8A-%E5%B0%81%E9%96%89%E5%8E%9F%E5%A7%8B%E7%A2%BC-675E56?style=flat-square"></a>
   <a href="SECURITY.md"><img alt="端對端加密同步" src="https://img.shields.io/badge/%E5%90%8C%E6%AD%A5-AES--256--GCM%20E2EE-4A33B3?style=flat-square"></a>
   <a href="https://buymeacoffee.com/derexlee"><img alt="請我喝杯咖啡" src="https://img.shields.io/badge/%E8%B4%8A%E5%8A%A9-Buy%20me%20a%20coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=1B1E1C"></a>
 </p>
 
 <p>
-  <a href="https://toolowner.pages.dev"><b>前往官網 →</b></a>
+  <a href="https://toolowner.com"><b>前往官網 →</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://toolownert1.pages.dev"><b>打開體驗版：登入或使用邀請連結 →</b></a>
+  <a href="https://app.toolowner.com"><b>打開體驗版：登入或使用邀請連結 →</b></a>
 </p>
 
 </div>
@@ -40,11 +40,12 @@
 
 | | |
 | --- | --- |
-| 🌐 **官網** | [toolowner.pages.dev](https://toolowner.pages.dev) |
+| 🌐 **官網** | [toolowner.com](https://toolowner.com) |
 | 📘 **產品與操作指南** | [docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md)：快速開始、各工作區操作、跨裝置情境、常見問題 |
-| 🔒 **安全** | [安全與隱私白皮書](https://toolowner.pages.dev/security) · [SECURITY.md](SECURITY.md) |
+| 🔒 **安全** | [安全與隱私白皮書](https://toolowner.com/security) · [SECURITY.md](SECURITY.md) |
 | 🤖 **給 Agent** | [SKILL.md](SKILL.md) · [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md) |
 | 📝 **更新日誌** | [CHANGELOG.md](CHANGELOG.md) |
+| ✉️ **聯絡** | [support@toolowner.com](mailto:support@toolowner.com) |
 
 ## 為什麼是 Toolowner
 
@@ -67,7 +68,7 @@
 
 **04 · Studio：靜態微應用與個人連結名片。** 把做好的頁面釘成純靜態微應用，打開時不執行任何程式；填好名稱與 3–8 個連結，存成一個不含程式碼的 `.html` 名片，放到你自己的空間。
 
-其他還有：合併 PDF 與 Excel、圖片與影片壓縮、ZIP 打包、JSON 格式化、繁簡轉換、OCR、個資遮罩與連結清洗、斜線命令、可重複使用的配方，以及你自己的 AI 服務商（OpenAI、Anthropic、Google Gemini、OpenRouter，或你自己電腦上的模型）。每一項功能與它的邊界，都寫在[全部功能](https://toolowner.pages.dev/features)頁。
+其他還有：合併 PDF 與 Excel、圖片與影片壓縮、ZIP 打包、JSON 格式化、繁簡轉換、OCR、個資遮罩與連結清洗、斜線命令、可重複使用的配方，以及你自己的 AI 服務商（OpenAI、Anthropic、Google Gemini、OpenRouter，或你自己電腦上的模型）。每一項功能與它的邊界，都寫在[全部功能](https://toolowner.com/features)頁。
 
 ### 2026 年 12 月上旬新增
 
@@ -91,7 +92,7 @@
 - **會冷卻的備用路線。** 自備 API 金鑰並設定備用後，回 429、伺服器錯誤或逾時的路線會先冷卻一段時間，下一次呼叫從沒有冷卻的路線開始。它只調整你核准過的路線順序。
 - **AI 上下文的版本紀錄。** 附加到對話的內容在本機最多保留 20 版：任一版都能和畫面上的內容比對，也能還原（還原前會先把目前內容存成一版）。不會同步；設定主密碼後以主密碼加密。
 - **防護記錄。** 設定 › 隱私列出最近 50 次外部 AI 呼叫，只有計數（路線、遮了幾項、Tier、校驗結果），沒有任何內容。
-- **給 Agent 用的伴侶 CLI（v1 規格）。** `toolowner note split / join / eval`、`toolowner card build`、`toolowner guard scan` 與 `toolowner undo`：把 App 本身的 My Note、連結名片與脫敏函式帶到命令列，離線執行，支援 `--dry-run`、`--schema`、JSON 輸出，每次寫檔都有可復原的 receipt。請見 [SKILL.md](SKILL.md) 與 [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md)。
+- **給 Agent 用的伴侶 CLI（v1）。** `toolowner note split / join / eval`、`toolowner card build`、`toolowner guard scan` 與 `toolowner undo`：把 App 本身的 My Note、連結名片與脫敏函式帶到命令列，離線執行，支援 `--dry-run`、`--schema`、JSON 輸出，每次寫檔都有可復原的 receipt。以 `npm install -g toolowner` 安裝（Node.js 22.18 以上，零相依；[GitHub Releases](https://github.com/derex0721/Toolowner/releases/tag/cli-v1.0.0) 也有）。請見 [SKILL.md](SKILL.md) 與 [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md)。
 
 ## 隱私與安全摘要
 
@@ -101,7 +102,7 @@
 - **沒有廣告，沒有追蹤。** 不放廣告，也不裝第三方分析或追蹤程式。只有你自己設定外部 AI（BYO API）並核准那次呼叫，內容才會送到你選的服務商。
 - **誠實說明：** 開啟同步後，伺服器看得到你的登入身分與方案、不透明的類別標籤、補齊級距後的記錄大小、記錄與裝置的隨機 ID，以及同步時間；看不到內容與裝置名稱。
 
-細節、已知限制，以及如何用瀏覽器的 Network 面板自己檢查：**[SECURITY.md](SECURITY.md)** 與[安全與隱私白皮書](https://toolowner.pages.dev/security)。
+細節、已知限制，以及如何用瀏覽器的 Network 面板自己檢查：**[SECURITY.md](SECURITY.md)** 與[安全與隱私白皮書](https://toolowner.com/security)。
 
 ## 回報問題或提出建議
 
@@ -122,4 +123,4 @@ Toolowner 是獨立開發的產品。如果它幫你省下時間，歡迎支持�
 
 ## 授權
 
-Copyright © 2026 Toolowner. 版權所有。Toolowner 為封閉原始碼的商業軟體；本倉庫的任何內容都不授予產品或其原始碼的使用授權。詳見 [LICENSE](LICENSE)。
+Copyright © 2026 Toolowner. 版權所有。Toolowner 為封閉原始碼的商業軟體；本倉庫的任何內容都不授予產品或其原始碼的使用授權。詳見 [LICENSE](LICENSE)。伴侶 CLI 附有自己的 `LICENSE`：可免費安裝並執行未經修改的版本。

@@ -4,9 +4,9 @@
 
 這份指南帶你從零開始使用 Toolowner：它是什麼、怎麼開始、每個工作區怎麼用、多台裝置之間怎麼接力，以及資料與隱私的常見問題。標示 **Beta** 的功能仍在實機驗證中。
 
-- 官網：<https://toolowner.pages.dev>
-- 網頁版（體驗版）：<https://toolownert1.pages.dev>
-- 安全與隱私白皮書：<https://toolowner.pages.dev/security>
+- 官網：<https://toolowner.com>
+- 網頁版（體驗版）：<https://app.toolowner.com>
+- 安全與隱私白皮書：<https://toolowner.com/security>
 
 > [!NOTE]
 > Toolowner 是封閉原始碼的商業軟體，這個倉庫只放文件，不含產品原始碼（見 [LICENSE](../LICENSE)）。
@@ -57,7 +57,7 @@
 
 ### 2.1 開啟網頁版
 
-1. 用 Chrome、Edge、Safari 或 Firefox 開啟 <https://toolownert1.pages.dev>。
+1. 用 Chrome、Edge、Safari 或 Firefox 開啟 <https://app.toolowner.com>。
 2. 用好友的邀請連結，或直接登入啟用帳號。登入只用來證明你是誰，不會產生任何加密金鑰。
 3. 造訪過一次之後，App 核心會留在這台裝置，斷網也能從頭開啟。
 
@@ -233,7 +233,7 @@ My Note 是存在你裝置上的 Markdown 筆記。
 | 自備 AI 服務 | OpenAI、Anthropic、Google Gemini、OpenRouter 等，或你電腦上的 Ollama、llama.cpp；網頁版也支援本機的 OmniRoute 閘道。每次呼叫都要你核准。 |
 | [SKILL.md](../SKILL.md) | 給 Agent（Claude Code、Gemini CLI、Codex 等）看的說明：什麼時候、怎麼使用本機的 `toolowner` 命令列。 |
 | [INSTALL_FOR_AGENTS.md](../INSTALL_FOR_AGENTS.md) | 伴侶 CLI 的需求、呼叫慣例、JSON 輸出與結束代碼。 |
-| 伴侶 CLI（Companion CLI） | `toolowner note split / join / eval`、`card build`、`guard scan`、`undo`：離線執行，每次寫檔都有可復原的 receipt。**目前尚未以套件形式發佈（尚未上架 npm）**，詳見 [INSTALL_FOR_AGENTS.md](../INSTALL_FOR_AGENTS.md#availability)。 |
+| 伴侶 CLI（Companion CLI） | `toolowner note split / join / eval`、`card build`、`guard scan`、`undo`：離線執行，每次寫檔都有可復原的 receipt。以 `npm install -g toolowner` 安裝（Node.js 22.18 以上），詳見 [INSTALL_FOR_AGENTS.md](../INSTALL_FOR_AGENTS.md#install)。 |
 | 瀏覽器擴充功能 | 與網頁版使用同一套介面；只在你主動提供內容時才取用，不會在背景擷取分頁或網頁內容。 |
 
 ## 6. 隱私、安全摘要與常見問題
@@ -245,7 +245,7 @@ My Note 是存在你裝置上的 Markdown 筆記。
 - 外部 AI 只在你自備金鑰並核准後才使用，機密先換成佔位符。
 - 沒有廣告，也沒有第三方分析或追蹤程式。
 
-完整設計與已知限制請見 [SECURITY.md](../SECURITY.md) 與[安全與隱私白皮書](https://toolowner.pages.dev/security)。
+完整設計與已知限制請見 [SECURITY.md](../SECURITY.md) 與[安全與隱私白皮書](https://toolowner.com/security)。
 
 **常見問題：**
 

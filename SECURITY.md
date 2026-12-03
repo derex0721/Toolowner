@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](#安全政策繁體中文)
 
-Toolowner is closed-source, so this page states exactly what the product does with your data and how you can check it yourself, without reading the code. It summarises the [security & privacy whitepaper](https://toolowner.pages.dev/security) (Web implementation as of November 2026). If what you observe differs from this document, that is a problem we want to fix.
+Toolowner is closed-source, so this page states exactly what the product does with your data and how you can check it yourself, without reading the code. It summarises the [security & privacy whitepaper](https://toolowner.com/security) (Web implementation as of November 2026). If what you observe differs from this document, that is a problem we want to fix.
 
 ## Reporting a vulnerability
 
@@ -14,7 +14,7 @@ Please include what you found, how to reproduce it (browser, device, steps) and 
 
 We will reply in the advisory, keep you updated while it is being fixed, and credit you when it is published unless you prefer not to be named. Please give us a reasonable time to fix the problem before disclosing it.
 
-In scope: the web app at https://toolownert1.pages.dev, the website at https://toolowner.pages.dev and the sync service they use. Out of scope: reports that need an already compromised device or browser, social engineering, denial of service by volume, and missing headers with no demonstrated impact.
+In scope: the web app at https://app.toolowner.com, the website at https://toolowner.com, the companion CLI (`toolowner` on npm) and the sync service they use. Out of scope: reports that need an already compromised device or browser, social engineering, denial of service by volume, and missing headers with no demonstrated impact.
 
 ## What stays on your device
 
@@ -88,7 +88,7 @@ Open your browser's developer tools (F12, or ⌥⌘I on a Mac), go to the **Netw
 
 # 安全政策（繁體中文）
 
-Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處理你的資料，以及你不必讀程式碼、也能自己檢查的方法。內容整理自[安全與隱私白皮書](https://toolowner.pages.dev/security)（2026 年 11 月的 Web 版實作）。如果你觀察到的與這裡寫的不同，那就是我們該修的問題。
+Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處理你的資料，以及你不必讀程式碼、也能自己檢查的方法。內容整理自[安全與隱私白皮書](https://toolowner.com/security)（2026 年 11 月的 Web 版實作）。如果你觀察到的與這裡寫的不同，那就是我們該修的問題。
 
 ## 回報安全漏洞
 
@@ -100,7 +100,7 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 
 我們會在該則 advisory 中回覆、在修復期間持續更新，並在公開時列名致謝（若你不希望具名也可以）。公開揭露前，請給我們合理的修復時間。
 
-範圍：體驗版 https://toolownert1.pages.dev、官網 https://toolowner.pages.dev，以及它們使用的同步服務。不在範圍內：需要裝置或瀏覽器已遭入侵才成立的問題、社交工程、大量請求造成的阻斷服務，以及沒有實際影響的標頭缺漏。
+範圍：網頁版 https://app.toolowner.com、官網 https://toolowner.com、伴侶 CLI（npm 上的 `toolowner`），以及它們使用的同步服務。不在範圍內：需要裝置或瀏覽器已遭入侵才成立的問題、社交工程、大量請求造成的阻斷服務，以及沒有實際影響的標頭缺漏。
 
 ## 留在你裝置上的資料
 
