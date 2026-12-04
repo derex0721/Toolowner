@@ -70,9 +70,13 @@ Most AI tools send everything to a server and bill you per request. Toolowner do
 
 ### New in early December 2026
 
+- **Scan the QR, skip the passphrase (Beta).** The pairing QR from an unlocked device carries a one-time key after `#`, never sent to a server; the new phone scans, taps Pair and starts syncing. Typing the 8 characters still asks for the sync passphrase.
+- **Links in notes.** Every web address in your unlocked notes in one searchable list: open it, go back to its note or save it to Bookmarks. Locked notes are left out; 0 tokens.
+- **Clean capture from X, GitHub and Xiaohongshu.** In the Chrome extension, right-click "Send to My Note on the Web" for structured Markdown with share-tracking parameters removed; password and payment pages are never read, no extra network request, no new permission.
+- **Built-in workflows signed with the production key.** Public fingerprint `608E·5E8C`; the test key is retired.
 - **Phone to computer handoff.** Capture on the phone (OCR, shared links, quick jots) and pick it up on the computer through end-to-end encrypted sync; choose item by item what syncs. The clipboard is off by default.
 - **LAN transfer with a 6-digit code (Beta).** No account, no copying connection codes: type 6 digits or scan a QR. Only the encrypted handshake is relayed and nothing is stored; files go only over your local network. A manual exchange still works with no internet.
-- **Pair a new device with one scan (Beta).** A plain white 200 px QR and an 8-character one-time code. The server keeps only a hash; the code expires in 5 minutes, works once and is void after 5 wrong tries. It carries no key.
+- **Pair a new device with one scan (Beta).** A plain white QR (at least 200 px) and an 8-character one-time code. The server keeps only a hash; the code expires in 5 minutes, works once and is void after 5 wrong tries.
 - **My Note on phones.** Section tools fold away, your reading place is kept when you start editing, per-note password locks and Google Keep import.
 - **"Across devices" in Settings.** One card at the top: sync automatically, send on the same Wi-Fi, or take an encrypted offline copy. The master password (this device) and the sync passphrase are explained side by side.
 - **Phone → computer nudge.** On a phone with sync off, one quiet line after you save something, at most once per visit.

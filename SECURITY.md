@@ -35,10 +35,12 @@ Sync is optional and off until you turn it on. Encryption and decryption happen 
 | **Sync passphrase** | PBKDF2-HMAC-SHA-256, 600,000 iterations, a random salt of at least 16 bytes; NFKC-normalised, at least 12 characters, strength-checked at creation. |
 | **Recovery key** | A random 256-bit key shown once, turned into a second lock with HKDF-SHA-256. |
 | **Locking the key** | The Vault Key is wrapped with AES-GCM under both locks; only the locked copies reach the server. There is no password verifier on the server to attack. |
-| **On the device** | The Vault Key is a non-exportable key object; its raw bytes exist only while unlocking. |
-| **New devices** | A new device unlocks the Vault Key itself with the passphrase or recovery key, then waits for approval: an already approved device taps Approve, or shows a one-time pairing code (Beta) that the new device scans or pastes. |
+| **On the device** | The Vault Key is a non-exportable key object; its raw bytes exist only while unlocking. Since 4 December 2026 the device also keeps one copy sealed under a non-exportable local AES-256-GCM key, so that it can be handed over by QR (see below); it is deleted on sign-out or when the device is removed. |
+| **New devices** | Either the new device scans the pairing QR of an unlocked device and receives the Vault Key through it (Beta, below), or it unlocks the Vault Key itself with the passphrase or recovery key and waits for approval: an already approved device taps Approve, or shows a one-time pairing code (Beta) that the new device pastes. |
 | **Compression (Beta)** | Since 3 December 2026, a record of 512 bytes or more is gzipped on the device (the browser's own `CompressionStream`, only when smaller) before AES-256-GCM. The compressed flag sits inside the encrypted, authenticated frame; decompression stops at the 4 MiB record limit; earlier records open with no migration. CRIME-style attacks do not apply: each record holds only your own data, sealed on your device, with its size padded into buckets. |
-| **Pairing codes (Beta)** | 8 characters, shown with a plain white QR. The server keeps only a SHA-256 hash bound to the account (one live code per account), expires it after 5 minutes, deletes it on the first correct use and voids it after 5 wrong tries. In the QR link the code sits after `#`, so it never reaches a server log. It carries no key. |
+| **Pairing codes (Beta)** | 8 characters, shown with a plain white QR. The server keeps only a SHA-256 hash bound to the account (one live code per account), expires it after 5 minutes, deletes it on the first correct use and voids it after 5 wrong tries. In the QR link the code sits after `#`, so it never reaches a server log. The 8 characters carry no key. |
+| **QR key transfer (Beta)** | Since 4 December 2026. The showing device makes a one-time 256-bit key that is written only after `#` in the QR link (`#pair=<code>&k=<key>`), so browsers never send it; the new device removes it from the address bar at once and keeps it in that tab for 5 minutes. The Vault Key is sealed with AES-256-GCM under a key derived from it with HKDF-SHA-256 (random 96-bit IV, associated data bound to the account and the code's hash) and stored with the pairing code: same 5-minute expiry, deleted on redemption, void after 5 wrong tries. The server sees only the code's hash and that ciphertext; without the one-time key it can neither open it nor forge a replacement that passes GCM authentication. A typed code never receives the key, and any failure falls back to the sync passphrase. |
+| **Built-in workflows** | Signed with the production key, public fingerprint `608E·5E8C` (since 4 December 2026; the test key is no longer used). Checked like an imported pack: signature, every item's hash, steps from the device's own table, permissions worked out on the device; another signer is left out. The fingerprint ships with the app, so it proves integrity, not protection against someone who can change the app itself. |
 
 **What the server can see (metadata):** your sign-in identity and plan, opaque collection labels (not names), record sizes padded into buckets, one-way record ids, random device ids and sync timestamps. Device names are encrypted before upload. The server never sees the content.
 
@@ -89,7 +91,8 @@ Open your browser's developer tools (F12, or ⌥⌘I on a Mac), go to the **Netw
 - The metadata listed above is visible to the server.
 - "Start over", for when every old device is lost, needs only a signed-in session, so a stolen session could delete the cloud copy of your sync data (never the notes on any device). A cancellable delay is not built yet.
 - Recovery-key takeover is rate-limited: five wrong tries in a row lock it for an hour, and every try is logged.
-- Key rotation is not implemented yet, and neither is pairing that hands the sync key to a new device: the QR code and pairing code only approve a device that has already unlocked itself.
+- Key rotation is not implemented yet.
+- QR key transfer needs a local copy of the Vault Key on each unlocked device (sealed under a non-exportable key). A malicious script running in an unlocked page, which could already read the synced data there, could now also carry the raw key away. The copy is made at every unlock, whether or not you pair by QR; a device last unlocked before 4 December 2026 has none and shows the older QR until it is unlocked again.
 - The 6-digit LAN code has a million combinations. Someone watching the relay could try them offline to find the channel; PBKDF2 and the 5-minute life slow this but do not rule it out, and a correct guess in time could in theory impersonate one end. The manual exchange avoids the relay entirely. Guest networks or AP isolation may block direct transfer.
 - Masking before outside AI is rule-based. A secret in a shape the rules do not know (a password written out in words, for example) is not found. The placeholders keep known shapes from leaving; they do not prove that nothing sensitive leaves.
 - The guard log and the AI context version history live only on this device: clearing site data or changing devices removes them.
@@ -135,10 +138,12 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 | **同步密碼** | PBKDF2-HMAC-SHA-256、600,000 次迭代、至少 16 bytes 的隨機鹽；先做 NFKC 正規化，建立時至少 12 個字元並檢查強度。 |
 | **復原金鑰** | 只顯示一次的隨機 256-bit 金鑰，以 HKDF-SHA-256 轉成第二把鎖。 |
 | **上鎖金鑰** | 保險庫金鑰以 AES-GCM 分別用兩把鎖上鎖，伺服器只收到上鎖的版本；伺服器上沒有可供攻擊的密碼驗證值。 |
-| **裝置上** | 保險庫金鑰是不可匯出的金鑰物件，原始位元組只在解鎖的瞬間存在。 |
-| **新裝置** | 新裝置用同步密碼或復原金鑰自己解開保險庫金鑰，再等待核准：由一台已核准的裝置按下「核准」，或顯示一次性配對碼（Beta）讓新裝置掃描或貼上。 |
+| **裝置上** | 保險庫金鑰是不可匯出的金鑰物件，原始位元組只在解鎖的瞬間存在。自 2026 年 12 月 4 日起，裝置另以一把不可匯出的本機 AES-256-GCM 金鑰把它封存一份在本機，供 QR 交付使用（見下方）；登出或裝置被移除時刪除。 |
+| **新裝置** | 兩條路：新裝置掃描已解鎖裝置的配對 QR，經由它拿到保險庫金鑰（Beta，見下方）；或用同步密碼、復原金鑰自己解開保險庫金鑰，再等待核准：由一台已核准的裝置按下「核准」，或顯示一次性配對碼（Beta）讓新裝置貼上。 |
 | **壓縮（Beta）** | 自 2026 年 12 月 3 日起，512 位元組以上的紀錄在裝置上先以 gzip 壓縮（瀏覽器內建的 `CompressionStream`，變小才用）再以 AES-256-GCM 加密。「已壓縮」標記在加密與驗證範圍內；解壓超過單筆上限 4 MiB 即中止；先前的紀錄免遷移。CRIME 類攻擊不適用：每筆紀錄只有你自己的資料、在你的裝置上封存，大小另外補齊到級距。 |
-| **配對碼（Beta）** | 8 碼，搭配純白 QR 顯示。伺服器只存綁定帳號的 SHA-256 雜湊（每個帳號同時只有一組），5 分鐘到期、正確使用一次即刪除、錯 5 次作廢。QR 連結中的碼放在 `#` 之後，不會進入伺服器紀錄。配對碼不含任何金鑰。 |
+| **配對碼（Beta）** | 8 碼，搭配純白 QR 顯示。伺服器只存綁定帳號的 SHA-256 雜湊（每個帳號同時只有一組），5 分鐘到期、正確使用一次即刪除、錯 5 次作廢。QR 連結中的碼放在 `#` 之後，不會進入伺服器紀錄。8 碼本身不含任何金鑰。 |
+| **QR 交付金鑰（Beta）** | 自 2026 年 12 月 4 日起。顯示配對碼的裝置產生一把 256-bit 一次性金鑰，只寫在 QR 連結的 `#` 之後（`#pair=<碼>&k=<金鑰>`），瀏覽器不會送出；新裝置讀到後立刻從網址列移除，只暫存在該分頁 5 分鐘。保險庫金鑰以它經 HKDF-SHA-256 衍生的金鑰、用 AES-256-GCM 加密（隨機 96-bit IV，附帶資料綁定帳號與配對碼雜湊），跟著配對碼存放：同樣 5 分鐘到期、兌換即刪除、錯 5 次作廢。伺服器只看得到配對碼雜湊與這份密文；沒有一次性金鑰，既解不開，也偽造不出能通過 GCM 驗證的替代密文。手動輸入的碼拿不到金鑰；任何失敗都退回輸入同步密碼。 |
+| **內建工作流** | 以正式金鑰簽章，公開指紋 `608E·5E8C`（2026 年 12 月 4 日起，不再使用測試金鑰）。檢查方式與匯入的工作流包相同：簽章、每一項的雜湊、步驟必須在裝置自己的步驟表內、權限在裝置上推算；其他簽章者一律略過。指紋與 App 一起出貨，所以它證明的是內容完整，不能防範能修改 App 本身的人。 |
 
 **伺服器看得到的（metadata）：**你的登入身分與方案、不透明的類別標籤（不是名稱）、補齊級距後的記錄大小、單向的記錄 ID、隨機的裝置 ID 與同步時間。裝置名稱在上傳前已加密。伺服器看不到內容。
 
@@ -189,7 +194,8 @@ https://app.toolowner.com 的每個回應都帶有 Content-Security-Policy（`de
 - 上面列出的 metadata 伺服器看得到。
 - 所有舊裝置都遺失時的「重新開始」只需要登入的 session，因此被竊的 session 可以刪除同步資料的雲端副本（但永遠刪不到任何裝置上的筆記）。可取消的延遲刪除尚未實作。
 - 復原金鑰接管有速率限制：連續錯 5 次會鎖一小時，每次嘗試都有紀錄。
-- 金鑰輪替尚未實作；把同步金鑰交給新裝置的配對也還沒有：QR Code 與配對碼只核准一台已經自己解鎖的裝置。
+- 金鑰輪替尚未實作。
+- QR 交付金鑰需要每台已解鎖的裝置在本機封存一份保險庫金鑰（以不可匯出的金鑰加密）。能在已解鎖頁面執行惡意腳本的人原本就能讀到那裡的同步資料，現在也能把金鑰原文帶走。這份暫存在每次解鎖時建立，與是否使用 QR 配對無關；2026 年 12 月 4 日之前解鎖、之後還沒重新解鎖的裝置沒有它，會先顯示舊版 QR。
 - 區網直傳的 6 碼只有一百萬種組合。能監看中繼的人可以離線逐一嘗試來對應頻道；PBKDF2 與 5 分鐘壽命只讓它變慢、不能排除，若在時限內猜中，理論上可冒充一端。手動交換完全不經中繼。訪客網路或 AP 隔離也可能擋下直傳。
 - 送外部 AI 前的遮罩是規則式的。規則不認得的機密格式（例如用文字寫出的密碼）不會被找到。佔位符阻止「已知格式」的機密出站，不保證沒有任何敏感內容出站。
 - 防護記錄與 AI 上下文版本紀錄只在這台裝置上：清除網站資料或換裝置就會消失。

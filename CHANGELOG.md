@@ -4,6 +4,18 @@
 
 What has shipped in the Toolowner web app (https://app.toolowner.com), newest first. Every feature comes with its boundary; anything marked **Beta** is still being checked on real devices. The full list is on the [features page](https://toolowner.com/features).
 
+## 4 December 2026
+
+### New
+- **Pair by scanning, with no sync passphrase to type (Beta).** On an unlocked, approved device, "Show pairing code" now puts a one-time 256-bit key into the QR link, after `#` (`#pair=<code>&k=<key>`). The new phone signs in to the same account, scans, taps **Pair** and starts syncing without typing the sync passphrase. Typing the 8 characters by hand works as before: that code carries no key, so the new device enters the sync passphrase first. If anything fails during a scan (wrong key, swapped data, server not yet updated), the device stays approved and the screen asks for the sync passphrase to finish.
+- **My Note: Links in notes.** One list of every web address written in your unlocked notes, newest note first. Search as you type across the address, domain, surrounding text and note title; open a link in a new tab, jump back to its note, or save it to Bookmarks (marked when it is already there). Open it from the link icon in the My Note title row (the tool row on phones) or type "links" in <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>. Locked notes are skipped whole and only http(s) addresses are listed. Built on your device, 0 tokens; no new shortcut, and <kbd>Ctrl</kbd>+<kbd>L</kbd> stays the browser's.
+- **Chrome extension: clean capture from X, GitHub and Xiaohongshu.** Right-click a page, with nothing selected, and choose **Send to My Note on the Web**: an X post, a GitHub repository, issue or pull request, and a Xiaohongshu note become structured Markdown; any other page keeps the title and description as before. Share-tracking parameters are removed from links and `javascript:`, `vbscript:` and `data:` links are blocked. A page with a password or payment field is never read. Only the right-clicked tab is read, reading and formatting make no network request, and the extension's permissions did not change.
+
+### Security
+- **The QR key never reaches the server.** Browsers do not send what follows `#`, so the one-time key stays out of requests, Referer headers and access logs; the new device removes it from the address bar at once and keeps it only in that tab for 5 minutes. The server receives only the Vault Key sealed with AES-256-GCM under a key derived from it with HKDF-SHA-256 (random 96-bit IV, associated data bound to the account and the pairing code's hash), stored with the pairing code: 5 minutes, deleted on redemption, void after 5 wrong tries. Without the one-time key the server can neither open it nor forge a replacement that passes authentication.
+- **Trade-off, stated plainly.** The Vault Key cannot be exported from a device, so each unlocked device now keeps one copy sealed under a non-exportable local key, opened only while a pairing code is shown and deleted on sign-out or removal. On an unlocked device, a malicious script running in the page could already read synced data there; now it could also carry the raw key away. A device last unlocked before this update shows the older QR (which asks for the passphrase) until it is unlocked again. See [SECURITY.md](SECURITY.md#end-to-end-encrypted-sync-beta).
+- **Built-in workflows signed with the production key.** The workflow navigator's built-in list is now signed with the production key, public fingerprint `608E·5E8C`, in place of the test key. The app checks it as it checks an imported pack (signature, every item's hash, steps from the device's own table) and leaves out anything from another signer. The fingerprint is shown on the built-in workflows.
+
 ## 3 December 2026
 
 ### New
@@ -123,6 +135,18 @@ What has shipped in the Toolowner web app (https://app.toolowner.com), newest fi
 # 更新日誌（繁體中文）
 
 Toolowner 體驗版（https://app.toolowner.com）已上線的內容，由新到舊。每一項都附上邊界；標了 **Beta** 的仍在實機驗證。完整清單請見[全部功能](https://toolowner.com/features)。
+
+## 2026 年 12 月 4 日
+
+### 新增
+- **掃 QR 配對，不必輸入同步密碼（Beta）。** 在已解鎖、已核准的裝置按「顯示配對碼」，QR 連結會在 `#` 之後多帶一把 256-bit 一次性金鑰（`#pair=<碼>&k=<金鑰>`）。新手機登入同一帳號、掃碼按「**配對**」，就開始同步，不必輸入同步密碼。手動輸入 8 碼的流程不變：這組碼不含金鑰，新裝置仍先輸入同步密碼。掃碼過程中任何一步失敗（金鑰錯、資料被換、伺服器尚未更新），裝置仍已核准，畫面改為請你輸入同步密碼完成。
+- **My Note「筆記連結總表」。** 把所有未上鎖筆記裡寫過的網址列成一張表，新筆記在前。可即時搜尋網址、網域、上下文與筆記標題；每個連結可開新分頁、回到原筆記，或存入收藏（已收過的會標示）。從 My Note 標題列的連結圖示（手機在工具列）打開，或在 <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> 輸入「連結」。上鎖的筆記整篇略過，只列 http(s) 網址。在你的裝置上整理，0 Token；不新增快捷鍵，<kbd>Ctrl</kbd>+<kbd>L</kbd> 照舊屬於瀏覽器。
+- **Chrome 擴充功能：X、GitHub、小紅書乾淨擷取。** 不必選取文字，在頁面上按右鍵選「**傳送到網頁版 My Note**」：X 貼文、GitHub 的 Repo 與 Issue／PR、小紅書筆記會整理成有結構的 Markdown；其他頁面照舊存標題與描述。連結會去掉分享追蹤參數，`javascript:`、`vbscript:`、`data:` 連結一律擋下。含密碼或付款欄位的頁面完全不讀取。只讀你按右鍵的那個分頁，讀取與整理不發出任何網路請求，擴充功能的權限沒有改變。
+
+### 安全
+- **QR 裡的金鑰不會到伺服器。** 瀏覽器不會送出 `#` 之後的內容，所以這把一次性金鑰不進任何請求、Referer 或存取紀錄；新裝置讀到後立刻從網址列移除，只暫存在該分頁 5 分鐘。伺服器只收到用它經 HKDF-SHA-256 衍生的金鑰、以 AES-256-GCM 加密過的保險庫金鑰（隨機 96-bit IV，附帶資料綁定帳號與配對碼雜湊），跟著配對碼存放：5 分鐘到期、兌換即刪除、錯 5 次作廢。沒有一次性金鑰，伺服器解不開，也偽造不出能通過驗證的替代密文。
+- **取捨，照實說。** 保險庫金鑰在裝置上不可匯出，所以每台已解鎖的裝置現在會用一把不可匯出的本機金鑰，把它封存一份在本機，只在顯示配對碼時短暫打開，登出或裝置被移除時刪除。在已解鎖的裝置上，能在頁面執行惡意腳本的人原本就能讀到那裡的同步資料，現在也能把金鑰原文帶走。這次更新前解鎖、之後還沒重新解鎖的裝置，會先顯示舊版 QR（仍要輸入同步密碼）。詳見 [SECURITY.md](SECURITY.md#端對端加密同步beta)。
+- **內建工作流改用正式金鑰簽章。** 工作流導航的內建清單改用正式金鑰簽章，公開指紋 `608E·5E8C`，不再使用測試金鑰。App 檢查它的方式和檢查匯入的工作流包相同（簽章、每一項的雜湊、步驟必須在裝置自己的步驟表內），簽章者不符就略過。內建流程上會顯示這個指紋。
 
 ## 2026 年 12 月 3 日
 
