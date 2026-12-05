@@ -70,6 +70,11 @@ Most AI tools send everything to a server and bill you per request. Toolowner do
 
 ### New in early December 2026
 
+- **Remote MCP endpoint (off by default).** A scoped Bearer token, shown once and stored only as a hash, gives Claude Code, Claude Desktop / Cursor or the OpenAI Responses API four tools: search notes, get a note, search bookmarks, add an inbox note. No delete tool, locked notes left out, cleared when turned off or revoked. Stated plainly: while it is on, the unlocked notes it reads are stored on the server in plaintext. OAuth web connectors are not supported.
+- **Images in My Note and Keep imports with images.** Paste, drop or insert; scaled to 1600 px on the long side and converted to WebP on your device, SVG refused, stored once per image; encrypted through private R2 when sync is on.
+- **Double-click to edit, reorder sections, all tags in one drawer.** Double-click (or double-tap) a note you are reading to edit it; move section cards up or down; see every tag with its note count, pin it or rename it in one go (locked notes keep their tags). Notes can carry a source and a Valid Until date, after which they rank lower; nothing is deleted.
+- **Bring your own storage (BYOS) for backups.** WebDAV or S3-compatible, encrypted backups only, HTTPS only, credentials kept on the device. The web app's strict CSP means an endpoint must be on its allow-list first.
+- **More that can sync, and tidier storage.** Bookmark rules, saved views and RSS sources each have their own sync switch (off by default). Private R2 has a 50 MiB per-account limit and cleans up old blobs and expired deletion markers on its own.
 - **Scan the QR, skip the passphrase (Beta).** The pairing QR from an unlocked device carries a one-time key after `#`, never sent to a server; the new phone scans, taps Pair and starts syncing. Typing the 8 characters still asks for the sync passphrase.
 - **Links in notes.** Every web address in your unlocked notes in one searchable list: open it, go back to its note or save it to Bookmarks. Locked notes are left out; 0 tokens.
 - **Clean capture from X, GitHub and Xiaohongshu.** In the Chrome extension, right-click "Send to My Note on the Web" for structured Markdown with share-tracking parameters removed; password and payment pages are never read, no extra network request, no new permission.
@@ -108,6 +113,7 @@ More: PDF and Excel merging, image and video compression, ZIP packing, JSON form
 - **Kept on this device by default.** Notes, to-dos and whatever the tools process stay in your browser on this device. Local tools send nothing and keep working offline.
 - **End-to-end encrypted when you sync.** AES-256-GCM with a fresh 96-bit IV per record, a random 256-bit Vault Key, PBKDF2-HMAC-SHA-256 at 600,000 iterations for the sync passphrase, and a recovery key shown once. Encryption happens only on your device, with the browser's built-in WebCrypto.
 - **Placeholders, not secrets, go out.** Before an approved outside-AI call, keys, shield lines, e-mails and local paths are replaced with numbered placeholders and restored only on your device. Detection is rule-based: a secret in a shape it does not know is not found.
+- **Remote MCP is the one exception, and it is off by default.** While you keep it on, the unlocked notes your AI tools read are stored on the server in plaintext; turn it off or revoke the token and they are cleared.
 - **No ads, no tracking.** No third-party analytics or tracking scripts. Content goes to an outside AI only when you set one up yourself (BYO API) and approve the call.
 - **Stated plainly:** with sync on, the server can see your sign-in identity and plan, opaque collection labels, padded record sizes, record and device ids, and sync timestamps; never the content or the device names.
 

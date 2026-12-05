@@ -4,6 +4,24 @@
 
 What has shipped in the Toolowner web app (https://app.toolowner.com), newest first. Every feature comes with its boundary; anything marked **Beta** is still being checked on real devices. The full list is on the [features page](https://toolowner.com/features).
 
+## 4–5 December 2026 (second round)
+
+### New
+- **Remote MCP endpoint for your own AI tools (off by default).** Turn it on to create a scoped Bearer token, shown once. It offers four tools: `search_notes`, `get_note`, `search_bookmarks` and `create_inbox_note`; there is no delete tool. Locked notes are always left out. It works with Claude Code, Claude Desktop / Cursor and the OpenAI Responses API. OAuth web connectors are not supported.
+- **Bookmark rules, saved views and RSS sources can sync (each off by default).** Separate switches in Settings. Only the rules, the views and the feed subscriptions themselves sync, end-to-end encrypted like every other item; cached articles and keys do not.
+- **Bring your own storage for backups (BYOS).** Settings › Backup & restore can upload to WebDAV or to an S3-compatible bucket, with S3 requests signed in the browser (Web Crypto, SigV4). Only AES-256-GCM encrypted backups are uploaded, only over HTTPS, and the storage credentials stay on this device. Stated plainly: the web app's strict Content-Security-Policy blocks any host that is not on its allow-list, so an endpoint has to be allowed first; use through the extension or with designated endpoints is for later.
+- **Images in My Note, and Google Keep notes with their images.** Paste, drop or use the button to put an image in a note, and Keep imports now bring their images. Each image is scaled on your device to at most 1600 px on the long side and converted to WebP; SVG is refused. Images are kept in this device's IndexedDB, each identical image once; with sync on they are encrypted on the device and stored through private R2.
+- **My Note: source and Valid Until.** A note can carry its source and a Valid Until date; once that date passes, the note ranks lower. Nothing is deleted.
+- **My Note: double-click to edit.** In reading mode, double-click (double-tap on a phone) to start editing. Taps on links, to-dos and images keep doing what they did.
+- **My Note: reorder sections.** In Sections view, move a section card up or down; the text of each section is kept exactly.
+- **My Note: all tags in one drawer.** The first button on the tag strip opens every tag with its note count, a pin switch and batch rename. Locked notes keep their original tags.
+
+### Security
+- **Remote MCP: scoped, revocable, and a trade-off stated plainly.** The token is stored only as a hash and is shown once; it reaches only the four tools above. Turning the endpoint off or revoking the token clears the server's copy. While it is on, the projection the tools read, your unlocked notes included, is stored on the server in plaintext: that part is outside end-to-end encryption. Locked notes are never in it. See [SECURITY.md](SECURITY.md#remote-mcp-endpoint-off-by-default).
+- **Private R2: a per-account limit and automatic clean-up.** Each account has a 50 MiB limit in private R2 by default, to prevent abuse. When a note is updated or the cloud copy is reset, older blobs are removed in the background, and the server regularly clears expired deletion markers (tombstones).
+- **Images in notes.** SVG is refused, every image is re-encoded as WebP on your device, and synced images travel only as ciphertext through private R2.
+- **BYOS uploads only ciphertext.** Plain backups cannot be sent to your storage, plain `http://` endpoints are refused, and the storage credentials are never synced or uploaded.
+
 ## 4 December 2026
 
 ### New
@@ -139,6 +157,24 @@ What has shipped in the Toolowner web app (https://app.toolowner.com), newest fi
 # 更新日誌（繁體中文）
 
 Toolowner 體驗版（https://app.toolowner.com）已上線的內容，由新到舊。每一項都附上邊界；標了 **Beta** 的仍在實機驗證。完整清單請見[全部功能](https://toolowner.com/features)。
+
+## 2026 年 12 月 4–5 日（第二輪）
+
+### 新增
+- **Remote MCP 端點，給你自己的 AI 工具（預設關閉）。** 開啟後可產生一組限權的 Bearer Token，只顯示一次。它只提供四個工具：`search_notes`、`get_note`、`search_bookmarks`、`create_inbox_note`，沒有任何刪除工具；上鎖的筆記一律排除。支援 Claude Code、Claude Desktop／Cursor 與 OpenAI Responses API；不支援 OAuth 網頁連接器。
+- **書籤規則、自訂視圖與 RSS 來源可選擇同步（各自預設關閉）。** 設定頁各有獨立開關。只同步規則、視圖與訂閱來源本身，和其他項目一樣端對端加密；文章快取與金鑰不同步。
+- **自備雲端空間存放備份（BYOS）。** **設定 › 備份與還原** 可上傳到 WebDAV 或 S3 相容的儲存桶，S3 請求在瀏覽器內以 Web Crypto 完成 SigV4 簽章。只上傳 AES-256-GCM 加密過的備份、只走 HTTPS，儲存空間的憑證只存在這台裝置。照實說：網頁版的嚴格 Content-Security-Policy 會擋下不在允許清單上的主機，所以端點必須先列入允許清單；搭配擴充功能或指定端點使用是之後的事。
+- **My Note 內嵌圖片，Google Keep 連圖一起匯入。** 可貼上、拖放或按按鈕把圖片放進筆記，Keep 匯入也會帶入圖片。每張圖在你的裝置上縮到長邊最多 1600px 並轉成 WebP；SVG 一律拒收。圖片存在這台裝置的 IndexedDB，相同的圖只存一份；開啟同步後，先在裝置上加密，再經私有 R2 存放。
+- **My Note：來源標記與有效期限（Valid Until）。** 筆記可以記下來源與 Valid Until 日期；過了日期，這篇筆記的排序會自動往後，不會被刪除。
+- **My Note：雙擊進入編輯。** 閱讀模式下雙擊（手機上快點兩下）就進入編輯；點連結、待辦或圖片時照舊，不會誤觸。
+- **My Note：分塊上移／下移。** 分塊模式可把一張分塊卡片上移或下移，每一塊的內容一字不變。
+- **My Note：全部標籤總覽。** 標籤列最左側的按鈕打開抽屜：列出每個標籤與筆記篇數，可切換置頂、批次重新命名；上鎖的筆記保留原本的標籤。
+
+### 安全
+- **Remote MCP：限權、可撤銷，取捨照實說。** Token 只以雜湊保存、只顯示一次，只能使用上述四個工具。關閉端點或撤銷 Token，伺服器上的副本就會清空。開啟期間，工具讀取的投影（包含你未上鎖的筆記）以明文存在伺服器上：這部分不在端對端加密的範圍內。上鎖筆記永遠不會進入投影。詳見 [SECURITY.md](SECURITY.md#remote-mcp-端點預設關閉)。
+- **私有 R2：單帳號上限與自動清理。** 每個帳號在私有 R2 預設上限 50 MiB，防止濫用。筆記更新或重置雲端副本時，舊的 blob 會在背景清掉；伺服器也會定期清理過期的刪除標記（tombstone）。
+- **筆記內的圖片。** SVG 一律拒收，每張圖都在你的裝置上重新編碼成 WebP，同步時只以密文經私有 R2 傳送。
+- **BYOS 只上傳密文。** 未加密的備份無法送到你的空間，`http://` 端點一律拒絕，憑證不同步也不上傳。
 
 ## 2026 年 12 月 4 日
 
