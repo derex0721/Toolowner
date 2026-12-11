@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](#安全政策繁體中文)
 
-Toolowner is closed-source, so this page states exactly what the product does with your data and how you can check it yourself, without reading the code. It summarises the [security & privacy whitepaper](https://toolowner.com/security) (v1.7, Web implementation as of December 2026). If what you observe differs from this document, that is a problem we want to fix.
+Toolowner is closed-source, so this page states exactly what the product does with your data and how you can check it yourself, without reading the code. It summarises the [security & privacy whitepaper](https://toolowner.com/security) (v1.9, Web implementation as of December 2026). If what you observe differs from this document, that is a problem we want to fix.
 
 ## Reporting a vulnerability
 
@@ -22,7 +22,9 @@ By default everything you create (notes, to-dos, saved skills, tool results) is 
 
 Outside AI is used only if you set up a provider yourself (BYO API), and every call shows what will be sent and waits for your approval. Highly sensitive data is never sent.
 
-**No ads and no tracking.** Toolowner contains no advertising and no third-party analytics or tracking scripts.
+**No ads and no tracking.** Toolowner contains no advertising and no third-party analytics or tracking scripts. The features below keep to the same line: browsing bookmarks requests no image from any site, voice input measures loudness without recording, chat route memory keeps a hash instead of your sentence, and the self-host link card logs no IP address and sets no cookie.
+
+**Clearing the local workspace** asks for the confirm word (or your passphrase) and then a native slide-to-confirm control: it fires only when slid to 95 % or more, springs back short of that, ignores a tap on the far end, and works with the keyboard and screen readers.
 
 ## End-to-end encrypted sync (Beta)
 
@@ -40,7 +42,8 @@ Sync is optional and off until you turn it on. Encryption and decryption happen 
 | **Compression (Beta)** | Since 3 December 2026, a record of 512 bytes or more is gzipped on the device (the browser's own `CompressionStream`, only when smaller) before AES-256-GCM. The compressed flag sits inside the encrypted, authenticated frame; decompression stops at the 4 MiB record limit; earlier records open with no migration. CRIME-style attacks do not apply: each record holds only your own data, sealed on your device, with its size padded into buckets. |
 | **Large records (R2)** | Since 4 December 2026, a record over 16 KiB once encrypted is stored in a private Cloudflare R2 bucket (4 MiB at most) and the database keeps a small pointer. R2 sees only ciphertext, its size and its SHA-256. Uploads and reads need a verified sign-in, and the server picks the storage place from that account; an upload must match its own SHA-256. Reads check the SHA-256, then the AES-256-GCM tag; a mismatch stops the pull. If R2 is unavailable the record stays in the database. Each account also has a 50 MiB limit in private R2 by default (to prevent abuse); older blobs are removed in the background when a note is updated or the cloud copy is reset, and the server regularly clears expired deletion markers (tombstones). |
 | **Sync order** | Since 4 December 2026, a device skips downloading its own just-pushed records only when the server's sequence range proves no other device wrote in between; a new device shows the latest 30 records first and fills in older history step by step. Only the server-visible sequence number is used; no ciphertext is read. |
-| **Optional items** | Bookmark rules, saved views and RSS sources each have their own switch, off by default. Only the rules, views and subscriptions themselves are synced, encrypted like every other record; cached articles and keys are not. |
+| **Live wake-up** | Since 6 December 2026, after a device has actually pushed records it sends a realtime signal with two fields only: a random device code and a time. Other unlocked devices then run their usual encrypted pull and show the change within about 1–2 seconds. The signal carries no content, e-mail or account id. The channel name is derived from the Vault Key with HKDF-SHA-256 (128 bits), so the server sees an opaque name that maps to no account. A device ignores its own signals, the sender is throttled (at least 2 seconds apart) and nothing is pulled while you are typing or have unsaved edits; the timed sync stays as a fallback. |
+| **Optional items** | Bookmark rules, saved views and RSS sources each have their own switch, off by default. Only the rules, views and subscriptions themselves are synced, encrypted like every other record; cached articles and keys are not. Custom tags you create (including ones no note uses yet) sync together with tag pins, encrypted like every other record. Deleting a tag only removes it from unlocked notes; locked notes are left untouched and no note is ever deleted. |
 | **Database access** | Every table has row-level security enabled and forced; rows are readable only by their own account and every write goes through a function that checks the caller. Audited on a real PostgreSQL in December 2026. Since 4 December 2026 each device is bound to the sign-in that created it, so a revoked device that is still signed in cannot act as another approved device on the account. |
 | **Pairing codes (Beta)** | 8 characters, shown with a plain white QR. The server keeps only a SHA-256 hash bound to the account (one live code per account), expires it after 5 minutes, deletes it on the first correct use and voids it after 5 wrong tries. In the QR link the code sits after `#`, so it never reaches a server log. The 8 characters carry no key. |
 | **QR key transfer (Beta)** | Since 4 December 2026. The showing device makes a one-time 256-bit key that is written only after `#` in the QR link (`#pair=<code>&k=<key>`), so browsers never send it; the new device removes it from the address bar at once and keeps it in that tab for 5 minutes. The Vault Key is sealed with AES-256-GCM under a key derived from it with HKDF-SHA-256 (random 96-bit IV, associated data bound to the account and the code's hash) and stored with the pairing code: same 5-minute expiry, deleted on redemption, void after 5 wrong tries. The server sees only the code's hash and that ciphertext; without the one-time key it can neither open it nor forge a replacement that passes GCM authentication. A typed code never receives the key, and any failure falls back to the sync passphrase. |
@@ -56,13 +59,54 @@ An endpoint for your own AI tools (Claude Code, Claude Desktop / Cursor, the Ope
 
 | | |
 | --- | --- |
-| **Token** | A scoped Bearer token, shown once; the server keeps only its hash. |
-| **Tools** | Four only: `search_notes`, `get_note`, `search_bookmarks` and `create_inbox_note`. There is no delete tool. |
-| **Locked notes** | Always left out. |
-| **Off or revoked** | Turning the endpoint off or revoking the token clears the projection on the server. |
+| **Token** | A scoped Bearer token made in your browser and shown once; the server keeps only its SHA-256. Three scopes (read notes, read bookmarks, write to the inbox) are checked at the endpoint and again in the database. Up to 10 live tokens per account, each revocable at any time. |
+| **Tools** | Four only: `search_notes`, `get_note`, `search_bookmarks` and `create_inbox_note`. No tool edits or deletes existing content. |
+| **Inbox drafts** | `create_inbox_note` writes only a draft to a server-side inbox (up to 200 waiting drafts, 20,000 characters each). A draft becomes a note (tagged `inbox`) only when your unlocked browser collects it, and then enters end-to-end encrypted sync. |
+| **Write-only tokens** | A token with only the inbox scope lists only `create_inbox_note` and can read nothing. A plaintext projection of notes or bookmarks exists on the server only while a token with the matching read scope exists. |
+| **Locked notes** | Always left out, titles included. |
+| **Off or revoked** | Turning the endpoint off revokes every token and deletes the projection in one transaction; revoking the last token deletes it too. Drafts not yet collected stay in the inbox. The endpoint keeps no request log. |
 | **Not supported** | OAuth web connectors. |
 
 **Trade-off, stated plainly.** The tools need something the server can read. While the endpoint is on, the projection they read, your unlocked notes included, is stored on the server in plaintext, outside end-to-end encryption. Anyone holding the token can read it through the four tools. Keep it off if you do not use it.
+
+Step-by-step set-up, written so an AI agent can follow it: [docs/setup/remote-mcp.md](docs/setup/remote-mcp.md).
+
+## LINE and Telegram inbox bridges (self-hosted)
+
+You can forward text and links from LINE or Telegram into your Toolowner inbox through a small, zero-dependency Cloudflare Worker that **you deploy on your own Cloudflare account**. Neither the web app nor the extension contains it. Guides: [docs/setup/line-worker.md](docs/setup/line-worker.md) · [docs/setup/telegram-worker.md](docs/setup/telegram-worker.md).
+
+| | |
+| --- | --- |
+| **Write-only** | The Worker calls only `create_inbox_note`, with a token that has only the inbox scope: it can read no note and cannot change or delete one. A draft becomes a note only when your unlocked browser collects it. |
+| **Every request checked first** | LINE: `X-Line-Signature` is checked with HMAC-SHA256 in constant time. Telegram: the `X-Telegram-Bot-Api-Secret-Token` header is compared in constant time. A mismatch gets 401 and the body is never parsed. |
+| **Allow-list only** | Only allow-listed one-to-one chats are served. Groups, strangers and an empty allow-list are met with silence. |
+| **Stores nothing** | No database, key-value store or queue; logs stay off. Secrets live only in Wrangler secrets, never in a file. |
+
+**Not end-to-end encrypted.** Messages pass through LINE or Telegram and your Cloudflare account, and a draft waits in plain text in the server's private inbox until your browser collects it. Write anything confidential directly in Toolowner.
+
+## Chat: local answers first, your own AI only when you allow it
+
+| | |
+| --- | --- |
+| **Free-lane race** | A sentence the router cannot place is first looked up on the device: your unlocked notes, unlocked bookmarks, `/` commands and the built-in tools are searched at the same time (BM25F in the browser; no vector store, no embedding model). Only a confident hit answers, marked as about 0 tokens. Questions about things that change (today, latest, price, weather, news…) are never answered from older knowledge. When a model is used after all, it receives at most the title, a summary of up to 50 characters and the id of 3 items, never the body. Locked notes and bookmarks are not indexed. |
+| **Route memory** | When you actually use a hit (open the note, run the command, open the tool), the winning route is remembered on this device so the next similar question goes straight there. What is kept is a hash of the sentence's words, never the sentence; up to 200 entries; cloud answers are never remembered. |
+| **Knowledge half-life** | Personal notes, `/` commands and tools fade with a 180-day half-life; bookmarks and notes tagged or sourced as specs, docs or web pages with 14 days; questions about things that change with 0 (never cached). A note's Valid Until date ends it sooner. This only changes ranking; nothing is deleted. |
+| **Cloud BYO replies (off by default)** | Settings › AI has a switch to let your own cloud AI answer in chat. It is off until you turn it on, and even then only sentences that nothing on the device can answer reach it. Every call takes the same path as any outside-AI call: placeholders, then the approval card (which also shows the earlier turns sent with it: 0, 2, 4 or 6, default 2), then the ledger. Declining sends nothing; Stop ends a streaming reply. Chat memory lives only in page memory. Locked notes never reach the AI context. |
+| **Custom endpoint** | On the web app you can add your own OpenAI-compatible endpoint (address, model and key). It must use HTTPS, or plain HTTP only to this computer or a local or private network, so a key never crosses the internet unencrypted. Addresses with credentials, a query or a fragment are refused. The web app's Content-Security-Policy stays a strict, exact-origin allow-list with no wildcard: an address not on it is blocked by the browser before anything is sent. The key stays in this device's key vault and is never synced; requests go straight from your browser to your address, through no Toolowner server. The extension does not offer it. |
+| **`/` commands** | A chat reply can be saved as a `/command`, kept as an ordinary note. Listing, running and name checks all pass one parser that returns nothing for a locked note. `[0T]` commands run on the device with no AI call; `[AI]` commands and repair requests are masked and approved as usual, and a repaired version is written back only when you tap it, with the old text kept in the note's history. |
+| **Branch and ⚡ challenge** | "Branch from here" copies the conversation on the device and leaves the original untouched. ⚡ Challenge (also `/counter`, `/反方`) and Think-First call AI only when you press them, through the same approval path. "You wrote this in My Note" suggestions are matched on the device, 0 tokens, with locked notes excluded. |
+| **Conversation compaction** | Past 30 messages or about 8,000 tokens, earlier messages fold in place into one digest (tap to expand). The digest is rule-based (stated decisions, `/` commands used, item ids), uses no model, is rebuilt in page memory and is never stored or synced. Locked notes, sentences naming them and replies citing them are left out. With a digest, a cloud reply receives the digest plus the latest full turn, as shown on the approval card. |
+| **Studio drafts** | A reply that is an HTML page, code, mostly links or a structured draft can be opened in Studio. There is one draft, kept in page memory only. HTML is shown as an inert preview (scripts removed, an empty sandbox, `default-src 'none'`); "Back to Chat" only fills the chat box and sends nothing. |
+| **Voice auto-stop** | The microphone opens only when you press it. Web Audio measures loudness every 100 ms; nothing is recorded, stored or sent, and the stream is closed at the end. After you stop speaking for 1.5 seconds, the text takes the same route as typed text (local first). Stopping by hand never sends anything. There is no audio model. |
+
+**Packs for outside agents.** A task blueprint in My Note can be packed as a Prompt Pack, `SKILL.md` or a Remote MCP task card. Packing uses fixed templates and calls no model; locked notes are refused at one gate; shield lines, keys, e-mails, local paths and invisible characters are removed first, and you see the full text before export. Nothing is sent for you.
+
+**xAI (Grok), if you choose it.** The web app's connection policy gains exactly one origin for it, `https://api.x.ai`. The key stays in this device's key vault, and every call is still masked and approved.
+
+## Bookmark covers and the personal link card
+
+- **Cover thumbnails:** WebP images in this device's IndexedDB, shown through `blob:` URLs. Browsing the list requests no image from any site. Covers and icons are fetched only when you save a bookmark or press Fetch again, through Toolowner's own fetch proxy: HTTPS on every hop, private and cloud-metadata addresses blocked, only checked image headers (SVG always refused), 2 MiB at most, no cookie or referrer.
+- **Personal link card:** made on your device in Studio. Photos are redrawn locally at 256 px (SVG refused). The single `index.html` contains no script and carries `default-src 'none'`. The optional self-host pack uses fixed, hand-written templates that the app never runs; its click log keeps only a time and a link slug, with no IP address and no cookie, and its stats page needs a password.
 
 ## Your own storage for backups (BYOS)
 
@@ -130,6 +174,13 @@ Open your browser's developer tools (F12, or ⌥⌘I on a Mac), go to the **Netw
 - QR key transfer needs a local copy of the Vault Key on each unlocked device (sealed under a non-exportable key). A malicious script running in an unlocked page, which could already read the synced data there, could now also carry the raw key away. The copy is made at every unlock, whether or not you pair by QR; a device last unlocked before 4 December 2026 has none and shows the older QR until it is unlocked again.
 - The 6-digit LAN code has a million combinations. Someone watching the relay could try them offline to find the channel; PBKDF2 and the 5-minute life slow this but do not rule it out, and a correct guess in time could in theory impersonate one end. The manual exchange avoids the relay entirely. Guest networks or AP isolation may block direct transfer.
 - Masking before outside AI is rule-based. A secret in a shape the rules do not know (a password written out in words, for example) is not found. The placeholders keep known shapes from leaving; they do not prove that nothing sensitive leaves.
+- Live wake-up lets the server see that some device code pushed on an opaque channel at some time, never the content. It is live only while both devices are open and unlocked; otherwise the timed sync catches up.
+- The LINE and Telegram bridges are not end-to-end encrypted, and their safety also depends on your Cloudflare account. The Worker keeps no state and so does not de-duplicate; keep LINE's webhook redelivery off.
+- A custom endpoint over plain HTTP on a local or private network is not encrypted on that network; use it only on a network you trust. Endpoints work only once they are on the web app's connection allow-list.
+- The conversation digest uses keyword rules: it can miss a decision that was never stated outright, or pick up a quoted sentence. Expand it to see every original message.
+- "✓ Update /name" appears only under free-text model replies.
+- When you save a bookmark or fetch its cover again, the target site sees one request from Cloudflare (not your IP). The fetch endpoint's rate limit is best effort.
+- The Remote MCP projection can lag a few seconds, and there is no per-token request rate limit.
 - The guard log and the AI context version history live only on this device: clearing site data or changing devices removes them.
 - A compressed sync record can be read only by devices updated to the 3 December 2026 build or later; older builds skip it (no misreading, no damage) until they are updated.
 - Persistent storage is a request the browser may decline.
@@ -140,7 +191,7 @@ Open your browser's developer tools (F12, or ⌥⌘I on a Mac), go to the **Netw
 
 # 安全政策（繁體中文）
 
-Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處理你的資料，以及你不必讀程式碼、也能自己檢查的方法。內容整理自[安全與隱私白皮書](https://toolowner.com/security)（v1.7，2026 年 12 月的 Web 版實作）。如果你觀察到的與這裡寫的不同，那就是我們該修的問題。
+Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處理你的資料，以及你不必讀程式碼、也能自己檢查的方法。內容整理自[安全與隱私白皮書](https://toolowner.com/security)（v1.9，2026 年 12 月的 Web 版實作）。如果你觀察到的與這裡寫的不同，那就是我們該修的問題。
 
 ## 回報安全漏洞
 
@@ -160,7 +211,9 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 
 只有你自己設定外部 AI 服務商（BYO API）時才會用到外部 AI，而且每一次呼叫都會先顯示要送出的內容，等你核准；高度敏感的資料不會外送。
 
-**沒有廣告，沒有追蹤。** Toolowner 不放廣告，也沒有任何第三方分析或追蹤程式。
+**沒有廣告，沒有追蹤。** Toolowner 不放廣告，也沒有任何第三方分析或追蹤程式。下方的功能守同一條線：瀏覽收藏時不向任何網站請求圖片、語音輸入只量音量不錄音、Chat 的路徑記憶只存雜湊不存原句、自架的連結名片不記 IP、不設 Cookie。
+
+**清空本機工作區**要先輸入確認字（或你的密碼），再用原生的滑動確認：滑到 95 % 以上才執行、不到就彈回、點擊最右端無效，鍵盤與螢幕閱讀器都能操作。
 
 ## 端對端加密同步（Beta）
 
@@ -178,7 +231,8 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 | **壓縮（Beta）** | 自 2026 年 12 月 3 日起，512 位元組以上的紀錄在裝置上先以 gzip 壓縮（瀏覽器內建的 `CompressionStream`，變小才用）再以 AES-256-GCM 加密。「已壓縮」標記在加密與驗證範圍內；解壓超過單筆上限 4 MiB 即中止；先前的紀錄免遷移。CRIME 類攻擊不適用：每筆紀錄只有你自己的資料、在你的裝置上封存，大小另外補齊到級距。 |
 | **大型紀錄（R2）** | 自 2026 年 12 月 4 日起，加密後超過 16 KiB 的紀錄存到私有的 Cloudflare R2 儲存桶（上限 4 MiB），資料庫只留一個小指標。R2 只看到密文、它的大小與 SHA-256。上傳與讀取都需要經過驗證的登入，伺服器依該帳號決定存放位置；上傳內容必須與它的 SHA-256 相符。讀回時先驗 SHA-256，再驗 AES-256-GCM 標籤，不符就停止拉取。R2 不可用時紀錄照舊存在資料庫。每個帳號在私有 R2 另有 預設上限 50 MiB（防止濫用）；筆記更新或重置雲端副本時，舊 blob 在背景清掉，伺服器也會定期清理過期的刪除標記（tombstone）。 |
 | **同步順序** | 自 2026 年 12 月 4 日起，只有在伺服器回報的序號區間證明這段期間沒有別台寫入時，裝置才略過下載自己剛推送的紀錄；新裝置先顯示最近 30 筆，再分段補齊較舊的歷史。只用伺服器本來就看得到的序號，不讀密文。 |
-| **選擇性項目** | 書籤規則、自訂視圖與 RSS 來源各有獨立開關，預設關閉。只同步規則、視圖與訂閱來源本身，和其他紀錄一樣加密；文章快取與金鑰不同步。 |
+| **即時喚醒** | 自 2026 年 12 月 6 日起，一台裝置確實推送紀錄後，會在即時頻道送出只有兩個欄位的訊號：隨機的裝置代號與時間。其他已解鎖的裝置收到後照舊執行一次加密的增量拉取，約 1–2 秒內出現。訊號不含任何內容、Email 或帳號 ID。頻道名稱以 HKDF-SHA-256 從保險庫金鑰衍生（128 位元），伺服器只看到對應不到帳號的不透明名稱。自己送出的訊號一律忽略、送出端至少相隔 2 秒、正在輸入或有未儲存的編輯時不拉取；原本的定時同步保留作為後備。 |
+| **選擇性項目** | 書籤規則、自訂視圖與 RSS 來源各有獨立開關，預設關閉。只同步規則、視圖與訂閱來源本身，和其他紀錄一樣加密；文章快取與金鑰不同步。你建立的自訂標籤（包含還沒有筆記使用的）跟著標籤置頂一起同步，同樣加密。刪除標籤只會從未上鎖的筆記移除它；上鎖筆記原封不動，也永遠不會刪除任何筆記。 |
 | **資料庫存取** | 每張資料表都開啟並強制 RLS，只能讀自己帳號的列，寫入一律經過檢查呼叫者的函式；2026 年 12 月在真實 PostgreSQL 上完成稽核。自 2026 年 12 月 4 日起，每台裝置與建立它的登入綁在一起，被撤銷但仍登入的裝置不能再冒用同帳號的其他已核准裝置。 |
 | **配對碼（Beta）** | 8 碼，搭配純白 QR 顯示。伺服器只存綁定帳號的 SHA-256 雜湊（每個帳號同時只有一組），5 分鐘到期、正確使用一次即刪除、錯 5 次作廢。QR 連結中的碼放在 `#` 之後，不會進入伺服器紀錄。8 碼本身不含任何金鑰。 |
 | **QR 交付金鑰（Beta）** | 自 2026 年 12 月 4 日起。顯示配對碼的裝置產生一把 256-bit 一次性金鑰，只寫在 QR 連結的 `#` 之後（`#pair=<碼>&k=<金鑰>`），瀏覽器不會送出；新裝置讀到後立刻從網址列移除，只暫存在該分頁 5 分鐘。保險庫金鑰以它經 HKDF-SHA-256 衍生的金鑰、用 AES-256-GCM 加密（隨機 96-bit IV，附帶資料綁定帳號與配對碼雜湊），跟著配對碼存放：同樣 5 分鐘到期、兌換即刪除、錯 5 次作廢。伺服器只看得到配對碼雜湊與這份密文；沒有一次性金鑰，既解不開，也偽造不出能通過 GCM 驗證的替代密文。手動輸入的碼拿不到金鑰；任何失敗都退回輸入同步密碼。 |
@@ -194,13 +248,54 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 
 | | |
 | --- | --- |
-| **Token** | 限權的 Bearer Token，只顯示一次；伺服器只保存它的雜湊。 |
-| **工具** | 只有四個：`search_notes`、`get_note`、`search_bookmarks`、`create_inbox_note`，沒有刪除工具。 |
-| **上鎖筆記** | 一律排除。 |
-| **關閉或撤銷** | 關閉端點或撤銷 Token，伺服器上的投影就會清空。 |
+| **Token** | 限權的 Bearer Token 在你的瀏覽器產生、只顯示一次；伺服器只保存它的 SHA-256。三種權限（讀取筆記、讀取收藏、寫入收件匣）在端點與資料庫各檢查一次。每個帳號最多 10 個有效 Token，可隨時撤銷。 |
+| **工具** | 只有四個：`search_notes`、`get_note`、`search_bookmarks`、`create_inbox_note`。沒有修改或刪除既有內容的工具。 |
+| **收件匣草稿** | `create_inbox_note` 只把草稿寫進伺服器上的收件匣（最多 200 則待收、每則最多 20,000 字）。要等你已解鎖的瀏覽器收進來，才成為筆記（標籤 `inbox`），之後才進端對端加密的同步。 |
+| **唯寫 Token** | 只有「寫入收件匣」權限的 Token，工具清單只有 `create_inbox_note`，什麼都讀不到。只有在存在對應讀取權限的 Token 時，伺服器上才會有筆記或收藏的明文投影。 |
+| **上鎖筆記** | 一律排除，連標題都不送。 |
+| **關閉或撤銷** | 關閉端點會在同一個交易裡撤銷所有 Token 並刪除投影；撤銷最後一個 Token 也會刪除。尚未收進的草稿保留在收件匣。端點不記錄請求內容。 |
 | **不支援** | OAuth 網頁連接器。 |
 
 **取捨，照實說。** 這些工具需要伺服器讀得到的資料。端點開啟期間，工具讀取的投影（包含你未上鎖的筆記）以明文存在伺服器上，不在端對端加密的範圍內；持有 Token 的人都能透過這四個工具讀到。不用時請保持關閉。
+
+逐步設定（寫成可以交給 AI 代理照做的格式）：[docs/setup/remote-mcp.md](docs/setup/remote-mcp.md)。
+
+## LINE 與 Telegram 收件橋接（自架）
+
+你可以透過一個零依賴的小型 Cloudflare Worker，把 LINE 或 Telegram 上的文字與連結轉進 Toolowner 收件匣。Worker **由你部署在自己的 Cloudflare 帳號**；網頁版與擴充功能都不包含它。指南：[docs/setup/line-worker.md](docs/setup/line-worker.md) · [docs/setup/telegram-worker.md](docs/setup/telegram-worker.md)。
+
+| | |
+| --- | --- |
+| **唯寫** | Worker 只呼叫 `create_inbox_note`，用的 Token 只有「寫入收件匣」權限：讀不到任何筆記，也不能修改或刪除；草稿要等你已解鎖的瀏覽器收進來才成為筆記。 |
+| **每個請求先驗證** | LINE：以 HMAC-SHA256 常數時間比對 `X-Line-Signature`。Telegram：常數時間比對 `X-Telegram-Bot-Api-Secret-Token` 標頭。不符一律 401，不解析內容。 |
+| **只服務白名單** | 只服務白名單內的一對一對話；群組、陌生人與空白白名單全部靜默。 |
+| **什麼都不存** | 不用資料庫、KV 或佇列，日誌關閉。密鑰只放在 Wrangler secrets，不寫進任何檔案。 |
+
+**不是端對端加密。** 訊息會經過 LINE 或 Telegram 與你的 Cloudflare 帳號；草稿在被瀏覽器收進之前，以明文暫存在伺服器的私有收件匣。機密內容請直接在 Toolowner 裡寫。
+
+## Chat：先在本機回答，只有你允許才用自己的 AI
+
+| | |
+| --- | --- |
+| **免費線競速** | Router 接不住的句子，先在裝置上查：未上鎖的筆記、未上鎖的收藏、`/` 指令與內建工具同時檢索（瀏覽器內的 BM25F；沒有向量庫，也沒有 Embedding 模型）。只有有把握的命中才直接回答，標示「近乎 0 Token」。問的是會變動的事（今天、最新、價格、天氣、新聞…）時，永遠不拿舊知識回答。最後仍要用模型時，最多只帶 3 則項目的標題、≤ 50 字摘要與 ID，永遠不帶正文。上鎖的筆記與收藏不進索引。 |
+| **最優路徑記憶** | 你真的用了命中結果（打開筆記、執行指令、開啟工具）之後，這台裝置才記住勝出的路線，下次同類問題直接走它。存的是句中詞語的雜湊，原句不存；最多 200 筆；雲端答案不記。 |
+| **知識半衰期** | 個人筆記、`/` 指令與工具的半衰期 180 天；收藏，以及標籤或來源為規格、文件、網頁的筆記 14 天；會變動的問題為 0（不快取）。筆記的「有效期限」會提前截止。只影響排序，不刪除任何東西。 |
+| **Cloud BYO 回覆（預設關閉）** | 設定 › AI 有一個開關，讓你自己的雲端 AI 在 Chat 裡回答。預設關閉；打開後也只有裝置上接不住的句子才會送到它。每次呼叫都走和其他外部 AI 呼叫相同的路：先換成佔位符、再上核准卡（一併顯示同時送出的前幾輪：0、2、4 或 6 輪，預設 2）、再記入帳本。按「不核准」什麼都不送；「停止」可中止串流中的回覆。對話記憶只在頁面記憶體。上鎖筆記永遠不進 AI 上下文。 |
+| **自訂端點** | 網頁版可以加入你自己的 OpenAI 相容端點（位址、模型與金鑰）。只接受 HTTPS；純 HTTP 只限這台電腦或本機、內網位址，金鑰絕不以明文經過網際網路。位址不得含帳密、查詢字串或 `#`。網頁版的 Content-Security-Policy 維持嚴格的精確 Origin 白名單，沒有萬用字元：不在清單上的位址，瀏覽器在送出前就攔下。金鑰只在這台裝置的金鑰保險庫、不同步；請求由你的瀏覽器直接送到你的位址，不經過任何 Toolowner 伺服器。擴充功能不提供此選項。 |
+| **`/` 指令** | Chat 回覆可存成 `/指令`，本體是一則普通筆記。列出、執行與名稱檢查都只經過同一個解析函式，它對上鎖筆記一律回空。`[0T]` 指令在本機套用、不呼叫 AI；`[AI]` 指令與修正請求照舊遮罩與核准，修正版要你按下才寫回，舊內容留在筆記歷史。 |
+| **分支與 ⚡ 反方挑戰** | 「從這裡開分支」在裝置上複製對話，原對話原封不動。⚡ 反方挑戰（或 `/反方`、`/counter`）與「先寫直覺」只在你按下時才呼叫 AI，走同一條核准路線。「你在 My Note 寫過」的浮現是本機比對、0 Token，排除上鎖筆記。 |
+| **對話壓縮** | 超過 30 則訊息或約 8,000 Token 時，較早的訊息在原位收成一個摘要區塊（點開可展開）。摘要是規則式的（明講的決定、用過的 `/` 指令、項目 ID），不用任何模型，只在頁面記憶體中重算，從不儲存或同步。上鎖筆記、點名它們的句子與引用它們的回覆都排除。有摘要時，雲端回覆只帶摘要加最新一輪完整對話，核准卡上照實顯示。 |
+| **模板工作室草稿** | 單頁 HTML、程式碼、以連結為主或結構化的回覆，可以「在工作室開啟」。草稿只有一份、只在頁面記憶體。HTML 以惰性預覽顯示（移除腳本、空 sandbox、`default-src 'none'`）；「帶回 Chat」只把內容放進輸入框，不自動送出。 |
+| **語音停頓自動送出** | 只有你按下麥克風才開啟。Web Audio 每 100 ms 量一次音量；不錄音、不儲存、不送出，結束即關閉串流。說完停頓 1.5 秒後，文字走和打字相同的路線（本機優先）。手動停止永遠不會自動送出。沒有任何音訊模型。 |
+
+**交給外部 Agent 的打包。** My Note 的任務藍圖可打包成 Prompt Pack、`SKILL.md` 或 Remote MCP 任務卡。打包是固定模板、不呼叫任何模型；上鎖筆記在同一道門就被拒絕；防窺行、金鑰、Email、本機路徑與不可見字元先移除，匯出前你會看到全文。不會替你自動送出。
+
+**自選 xAI（Grok）。** 網頁版的連線政策只為它多一個精確來源 `https://api.x.ai`。金鑰只在這台裝置的金鑰保險庫，每次呼叫照樣遮罩與核准。
+
+## 收藏封面與個人連結名片
+
+- **封面縮圖：**存在這台裝置 IndexedDB 的 WebP，以 `blob:` 顯示；瀏覽清單時不向任何網站請求圖片。封面與圖示只在存入書籤或按「重新抓取」時，經 Toolowner 自己的抓取代理取得：每一跳都必須 HTTPS、封鎖私網與雲端中繼資料位址、只收檢查過檔頭的圖片（SVG 一律拒收）、上限 2 MiB、不帶 Cookie 或 Referrer。
+- **個人連結名片：**在模板工作室、於你的裝置上產生。頭像在本機重繪成 256 px（拒收 SVG）。單檔 `index.html` 不含腳本，安全政策為 `default-src 'none'`。選用的自架包是固定的手寫範本，App 從不執行；點擊紀錄只有時間與連結代稱，不記 IP、不設 Cookie，統計頁需要密碼。
 
 ## 自備雲端空間存放備份（BYOS）
 
@@ -268,6 +363,13 @@ https://app.toolowner.com 的每個回應都帶有 Content-Security-Policy（`de
 - QR 交付金鑰需要每台已解鎖的裝置在本機封存一份保險庫金鑰（以不可匯出的金鑰加密）。能在已解鎖頁面執行惡意腳本的人原本就能讀到那裡的同步資料，現在也能把金鑰原文帶走。這份暫存在每次解鎖時建立，與是否使用 QR 配對無關；2026 年 12 月 4 日之前解鎖、之後還沒重新解鎖的裝置沒有它，會先顯示舊版 QR。
 - 區網直傳的 6 碼只有一百萬種組合。能監看中繼的人可以離線逐一嘗試來對應頻道；PBKDF2 與 5 分鐘壽命只讓它變慢、不能排除，若在時限內猜中，理論上可冒充一端。手動交換完全不經中繼。訪客網路或 AP 隔離也可能擋下直傳。
 - 送外部 AI 前的遮罩是規則式的。規則不認得的機密格式（例如用文字寫出的密碼）不會被找到。佔位符阻止「已知格式」的機密出站，不保證沒有任何敏感內容出站。
+- 即時喚醒讓伺服器看得到「某個不透明頻道上，某個裝置代號在某時刻推送了」，看不到內容。兩台裝置都開著且已解鎖才會即時，否則照舊由定時同步補上。
+- LINE 與 Telegram 收件橋接不是端對端加密，安全性也取決於你的 Cloudflare 帳號。Worker 不存狀態，因此不去重；LINE 的 Webhook 重送請保持關閉。
+- 自訂端點若在本機或內網走純 HTTP，在那個網路上不加密；只在你信任的網路使用。端點要先列入網頁版的連線白名單才能使用。
+- 對話摘要是關鍵字規則：沒有明講的決定可能漏掉，也可能收進一句引述。展開即可看到每一則原文。
+- 「✓ 更新到 /名稱」只出現在自由文字的模型回覆之下。
+- 存入書籤或重新抓取封面時，目標網站會看到一次來自 Cloudflare 的請求（看不到你的 IP）。抓取端點的限流是盡力而為。
+- Remote MCP 投影最多落後幾秒；端點沒有每個 Token 的請求速率限制。
 - 防護記錄與 AI 上下文版本紀錄只在這台裝置上：清除網站資料或換裝置就會消失。
 - 壓縮過的同步紀錄，要等裝置更新到 2026 年 12 月 3 日之後的版本才讀得到；舊版會先略過（不誤讀、不寫壞）。
 - 持久保存是向瀏覽器提出的請求，瀏覽器可以不答應。

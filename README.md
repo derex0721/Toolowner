@@ -44,6 +44,7 @@ A local-first personal capability layer: tools, notes and chat in one private wo
 | 📘 **Product guide** (Traditional Chinese) | [docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md): getting started, every workspace, cross-device scenarios, FAQ |
 | 🔒 **Security** | [Security & privacy whitepaper](https://toolowner.com/security) · [SECURITY.md](SECURITY.md) |
 | 🤖 **For agents** | [SKILL.md](SKILL.md) · [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md) |
+| 🔌 **Setup guides** (Traditional Chinese) | [docs/setup/](docs/setup/README.md): Remote MCP tokens and clients, LINE and Telegram write-only inbox Workers |
 | 📝 **What's new** | [CHANGELOG.md](CHANGELOG.md) |
 | ✉️ **Contact** | [support@toolowner.com](mailto:support@toolowner.com) |
 
@@ -67,6 +68,21 @@ Most AI tools send everything to a server and bill you per request. Toolowner do
 **03 · Capture on the phone, pick up on the computer.** Sync (Beta) is optional: content is sealed with AES-256-GCM on your device before it is uploaded, and the server only ever holds ciphertext. Photograph text (OCR on the device), save a shared link or jot a note on the phone, and keep writing on the computer; a long read saved at the desk is there on the phone. A new device joins with a plain white QR code or a one-time pairing code, and you tick which items sync. For a quick file between two devices on the same network, type a 6-digit code or scan its QR: the file goes peer to peer over WebRTC and never through a server, and the relay passes only an encrypted handshake (Beta).
 
 **04 · Studio: static mini-apps and a personal link card.** Pin a page you made as a static mini-app that runs nothing when opened. Fill in a name and 3–8 links and save one `.html` link card with no code in it, to host wherever you like.
+
+### New in mid-December 2026
+
+- **Chat answers from what you already know first.** A question is looked up on the device across your unlocked notes, bookmarks, `/` commands and built-in tools at the same time (a free-lane race); a confident hit answers for about 0 tokens. Knowledge fades with a half-life (180 days for personal notes, 14 days for bookmarks and web-sourced docs, never cached for things that change), and the route you actually used is remembered as a hash, never as your sentence.
+- **Cloud BYO replies, off by default.** Turn it on in Settings › AI and your own cloud AI answers what nothing on the device can, streamed, through the same placeholders → approval card → ledger path. Locked notes never reach the AI context. You can also add your own OpenAI-compatible endpoint: HTTPS, or HTTP only on this computer or a private network, behind the web app's strict exact-origin allow-list.
+- **Think beside the AI, not behind it.** Branch a conversation from any message (the original stays as it was), press ⚡ Challenge or type `/counter` for the opposing view, and see "You wrote this in My Note" when an older note matches, found on the device for 0 tokens.
+- **`/` commands from your replies.** Save a repeatable chat reply as a `/command`, kept as an ordinary note; `[0T]` commands rerun on the device for 0 tokens, and an AI-proposed repair is written back only when you tap it.
+- **Long chats fold, drafts go to Studio.** Past 30 messages the earlier part folds into a rule-based digest (decisions, commands used, linked items) that you can expand; with a digest, a cloud reply sends the digest plus the latest turn. An HTML, code or link-heavy reply opens in Studio as an inert draft you can edit, preview, pin or bring back to Chat.
+- **Voice that knows when you are done.** Chat dictation sends after 1.5 seconds of silence, measured on the device from loudness only; nothing is recorded. Stopping by hand never sends.
+- **LINE and Telegram to your inbox.** Self-hosted, zero-dependency Cloudflare Workers forward text and links into your Toolowner inbox with a write-only token: they cannot read, change or delete a note, and store nothing. See [docs/setup/](docs/setup/README.md).
+- **Remote MCP with three scopes.** Read notes, read bookmarks or write to the inbox, up to 10 tokens; a write-only token leaves no plaintext notes on the server.
+- **Devices wake each other.** After a push, other unlocked devices pull within about 1–2 seconds. The wake-up signal carries only a random device code and a time, on a channel name derived from your sync key; never content.
+- **Bookmark covers and custom tags.** Thumbnails are kept on the device and shown from local `blob:` URLs, so browsing makes no image request. Create tags before any note uses them, and delete a tag from its rename panel (locked notes are never touched).
+- **Personal link card, upgraded.** Photo, emoji, automatic light and dark, an Open Graph cover drawn in the browser, and an optional self-host pack whose click log keeps no IP and sets no cookie.
+- **Quieter details.** Time Machine is now **Snapshots** in English. Clearing the local workspace ends with a native slide-to-confirm (95 %, keyboard and screen-reader friendly), after the confirm word or passphrase. Still no ads, analytics or trackers.
 
 ### New in early December 2026
 
@@ -113,7 +129,8 @@ More: PDF and Excel merging, image and video compression, ZIP packing, JSON form
 - **Kept on this device by default.** Notes, to-dos and whatever the tools process stay in your browser on this device. Local tools send nothing and keep working offline.
 - **End-to-end encrypted when you sync.** AES-256-GCM with a fresh 96-bit IV per record, a random 256-bit Vault Key, PBKDF2-HMAC-SHA-256 at 600,000 iterations for the sync passphrase, and a recovery key shown once. Encryption happens only on your device, with the browser's built-in WebCrypto.
 - **Placeholders, not secrets, go out.** Before an approved outside-AI call, keys, shield lines, e-mails and local paths are replaced with numbered placeholders and restored only on your device. Detection is rule-based: a secret in a shape it does not know is not found.
-- **Remote MCP is the one exception, and it is off by default.** While you keep it on, the unlocked notes your AI tools read are stored on the server in plaintext; turn it off or revoke the token and they are cleared.
+- **Remote MCP is the one exception, and it is off by default.** While you keep it on with a read scope, the unlocked notes your AI tools read are stored on the server in plaintext; turn it off or revoke the token and they are cleared. A write-only inbox token (used by the LINE and Telegram bridges) reads nothing.
+- **Your own cloud AI in chat is off by default, too.** Turned on, it answers only what the device cannot, every call waits for your approval, and locked notes are never part of its context. A custom endpoint must be HTTPS (or HTTP only on a local or private network) and on the web app's exact-origin allow-list.
 - **No ads, no tracking.** No third-party analytics or tracking scripts. Content goes to an outside AI only when you set one up yourself (BYO API) and approve the call.
 - **Stated plainly:** with sync on, the server can see your sign-in identity and plan, opaque collection labels, padded record sizes, record and device ids, and sync timestamps; never the content or the device names.
 
