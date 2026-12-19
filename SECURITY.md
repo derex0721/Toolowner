@@ -142,6 +142,21 @@ Outside AI is used only with your own API key (BYOK) and only after you approve 
 - **Backup routes that rest.** A route that answers 429, a server error or nothing in time rests (60 s or Retry-After; 30 s doubling up to 5 minutes) and later calls start with one that is not resting. Only the order of routes you approved changes.
 - **Guard log.** Settings › Privacy keeps the last 50 outside-AI calls on this device: trace id, time, route, how many items were masked, tier and check result. There is no field that can hold text. It is not synced or exported.
 
+## Private lines (`!!`) and inline secrets (`{{secret:}}`)
+
+Two markers you write yourself: a My Note line that starts with `!!` (a shield line) and an inline `{{secret:…}}` value. Since 19 December 2026:
+
+| | |
+| --- | --- |
+| **Search** | Both are removed before anything is indexed for <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> (*All* and *Saved* alike), in notes and in chat. They cannot be matched and never appear in a result's title or excerpt. A note or message made only of such content is not indexed at all. |
+| **Chat** | Chat content is filtered the same way before it is indexed, so these lines are not found by a search or shown in a result. Before an approved outside-AI call, shield lines are also replaced by placeholders (see above). |
+| **Packs for outside agents** | In a task-blueprint pack, `!!` lines and `{{secret:…}}` values are hidden first, then keys, e-mails, paths and invisible characters are removed. You see the full text before export. |
+| **Locked notes** | Unchanged: always left out of AI context and packs; *Saved* search matches their title only and shows no excerpt, link or tags. |
+
+A `{{secret:…}}` you write is not the same thing as the `{{SECRET_1}}` placeholders made automatically before an outside-AI call.
+
+**Boundary, stated plainly.** A `!!` line is a cover on the screen, not encryption: its text stays in the note like any other line. To encrypt a whole note, lock it with a password. The markers are recognised by rule (the `!!` prefix and the `{{secret:…}}` syntax); a secret written any other way is not recognised.
+
 ## AI context version history
 
 What you attach to a chat as context keeps up to 20 versions per target on this device, with a content hash checked when read back (a tampered version is dropped). Restoring first keeps what is on screen as a version. The history is never synced, and it is stored like your Library: encrypted with your master password when one is set, and unreadable while locked.
@@ -174,6 +189,7 @@ Open your browser's developer tools (F12, or ⌥⌘I on a Mac), go to the **Netw
 - QR key transfer needs a local copy of the Vault Key on each unlocked device (sealed under a non-exportable key). A malicious script running in an unlocked page, which could already read the synced data there, could now also carry the raw key away. The copy is made at every unlock, whether or not you pair by QR; a device last unlocked before 4 December 2026 has none and shows the older QR until it is unlocked again.
 - The 6-digit LAN code has a million combinations. Someone watching the relay could try them offline to find the channel; PBKDF2 and the 5-minute life slow this but do not rule it out, and a correct guess in time could in theory impersonate one end. The manual exchange avoids the relay entirely. Guest networks or AP isolation may block direct transfer.
 - Masking before outside AI is rule-based. A secret in a shape the rules do not know (a password written out in words, for example) is not found. The placeholders keep known shapes from leaving; they do not prove that nothing sensitive leaves.
+- Private-line filtering (`!!` and `{{secret:…}}`) is rule-based, and a `!!` line is only covered on screen: its text stays in the note. A secret written in any other form is not recognised.
 - Live wake-up lets the server see that some device code pushed on an opaque channel at some time, never the content. It is live only while both devices are open and unlocked; otherwise the timed sync catches up.
 - The LINE and Telegram bridges are not end-to-end encrypted, and their safety also depends on your Cloudflare account. The Worker keeps no state and so does not de-duplicate; keep LINE's webhook redelivery off.
 - A custom endpoint over plain HTTP on a local or private network is not encrypted on that network; use it only on a network you trust. Endpoints work only once they are on the web app's connection allow-list.
@@ -331,6 +347,21 @@ https://app.toolowner.com 的每個回應都帶有 Content-Security-Policy（`de
 - **會冷卻的備用路線。** 回 429、伺服器錯誤或逾時的路線會冷卻（60 秒或依 Retry-After；30 秒起連續加倍、最多 5 分鐘），之後的呼叫從沒有冷卻的路線開始。只改變你核准過的路線順序。
 - **防護記錄。** 設定 › 隱私在本機保留最近 50 次外部 AI 呼叫：追蹤 id、時間、路線、遮了幾項、Tier 與校驗結果，沒有任何可以放文字的欄位，不同步也不匯出。
 
+## 私密行（`!!`）與內嵌機密（`{{secret:}}`）
+
+兩種由你自己寫下的標記：My Note 中以 `!!` 開頭的行（防窺行），以及內嵌的 `{{secret:…}}` 機密。自 2026 年 12 月 19 日起：
+
+| | |
+| --- | --- |
+| **搜尋** | <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> 的「全部」與「已沉澱」，建立索引之前都會先移除這兩種內容，筆記與對話內容都一樣。它們不會被比對到，也不會出現在結果的標題或摘錄中。只由這類內容組成的筆記或訊息，根本不會進入索引。 |
+| **對話** | 對話內容在建立索引前同樣先濾掉這些內容，所以搜尋找不到、結果也不會顯示。送出已核准的外部 AI 呼叫之前，防窺行另會換成佔位符（見上節）。 |
+| **交給外部 Agent 的打包** | 任務藍圖打包時，`!!` 防窺行與 `{{secret:…}}` 先遮蔽，再去除金鑰、Email、路徑與不可見字元；匯出前顯示全文。 |
+| **上鎖筆記** | 照舊：一律不進 AI 上下文與打包；「已沉澱」搜尋只比對標題，不顯示摘錄、連結或標籤。 |
+
+你自己寫的 `{{secret:…}}`，與送往外部 AI 前自動產生的 `{{SECRET_1}}` 佔位符是兩回事。
+
+**邊界，直接說明。** `!!` 防窺行只是畫面上的遮蓋，不是加密：文字仍和其他行一樣留在筆記裡。要加密整篇筆記，請用密碼鎖。這兩種標記以規則辨認（`!!` 開頭與 `{{secret:…}}` 語法）；用其他寫法放進去的機密，不會被認出。
+
 ## AI 上下文版本紀錄
 
 附加到對話的上下文，每個對象在本機最多保留 20 版，讀回時重算內容雜湊（被改過的版本直接丟棄）。還原前會先把畫面上的內容存成一版。版本紀錄從不同步，保護方式與工具庫相同：設定主密碼後以主密碼加密，鎖定時無法讀取。
@@ -363,6 +394,7 @@ https://app.toolowner.com 的每個回應都帶有 Content-Security-Policy（`de
 - QR 交付金鑰需要每台已解鎖的裝置在本機封存一份保險庫金鑰（以不可匯出的金鑰加密）。能在已解鎖頁面執行惡意腳本的人原本就能讀到那裡的同步資料，現在也能把金鑰原文帶走。這份暫存在每次解鎖時建立，與是否使用 QR 配對無關；2026 年 12 月 4 日之前解鎖、之後還沒重新解鎖的裝置沒有它，會先顯示舊版 QR。
 - 區網直傳的 6 碼只有一百萬種組合。能監看中繼的人可以離線逐一嘗試來對應頻道；PBKDF2 與 5 分鐘壽命只讓它變慢、不能排除，若在時限內猜中，理論上可冒充一端。手動交換完全不經中繼。訪客網路或 AP 隔離也可能擋下直傳。
 - 送外部 AI 前的遮罩是規則式的。規則不認得的機密格式（例如用文字寫出的密碼）不會被找到。佔位符阻止「已知格式」的機密出站，不保證沒有任何敏感內容出站。
+- 私密行過濾（`!!` 與 `{{secret:…}}`）是規則式的，而且 `!!` 防窺行只是畫面上的遮蓋，文字仍留在筆記裡；用其他形式寫下的機密不會被認出。
 - 即時喚醒讓伺服器看得到「某個不透明頻道上，某個裝置代號在某時刻推送了」，看不到內容。兩台裝置都開著且已解鎖才會即時，否則照舊由定時同步補上。
 - LINE 與 Telegram 收件橋接不是端對端加密，安全性也取決於你的 Cloudflare 帳號。Worker 不存狀態，因此不去重；LINE 的 Webhook 重送請保持關閉。
 - 自訂端點若在本機或內網走純 HTTP，在那個網路上不加密；只在你信任的網路使用。端點要先列入網頁版的連線白名單才能使用。
