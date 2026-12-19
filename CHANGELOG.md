@@ -4,6 +4,17 @@
 
 What has shipped in the Toolowner web app (https://app.toolowner.com), newest first. Every feature comes with its boundary; anything marked **Beta** is still being checked on real devices. The full list is on the [features page](https://toolowner.com/features).
 
+## 19 December 2026
+
+### New
+- **“Saved” search, one box across tabs.** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> has an All / Saved switch. “Saved” searches My Note, Bookmarks, the tool library and the studio in one go, never chat history. Locked items match by title only, with no excerpt, link or tags.
+- **Pinned bookmark categories by plan.** Free 1, Pro 3, and 3 for everyone during Beta. When Beta ends, pins already over the limit are not removed automatically; you just cannot add more. See [Plans & quotas](https://toolowner.com/docs/plans.html).
+- **Remote MCP: agent labels and a tool filter.** A token can carry an agent name; the list shows each agent with its scopes, and each token is still revoked on its own. Inbox drafts name the agent that wrote them. Above a tool-count threshold, `find_tools` returns only the matching tool definitions that fit the token's scopes.
+- **Editor and phone polish.** The title shows once while editing, the floating toolbar stays inside its column and clear of the side bar when dragged, the Aa panel stays inside the window, and the 360 px phone layout is tuned.
+
+### Security
+- **Private lines stay out of search.** Lines starting with `!!` and inline `{{secret:}}` values are removed before search indexing, in notes and in chat alike, so they cannot be matched or shown in a result excerpt.
+
 ## 4–5 December 2026 (second round)
 
 ### New
@@ -157,6 +168,17 @@ What has shipped in the Toolowner web app (https://app.toolowner.com), newest fi
 # 更新日誌（繁體中文）
 
 Toolowner 體驗版（https://app.toolowner.com）已上線的內容，由新到舊。每一項都附上邊界；標了 **Beta** 的仍在實機驗證。完整清單請見[全部功能](https://toolowner.com/features)。
+
+## 2026 年 12 月 19 日
+
+### 新增
+- **「已沉澱」搜尋：一次找遍。** <kbd>Ctrl</kbd>／<kbd>⌘</kbd> + <kbd>K</kbd> 多了「全部／已沉澱」切換。「已沉澱」一次搜尋 My Note、收藏、工具庫與工作室，不含對話紀錄；上鎖的項目只比對標題，不顯示摘錄、連結或標籤。
+- **收藏分類置頂分級。** Free 1 個、Pro 3 個，Beta 階段所有人 3 個。Beta 結束後，既有超額的置頂不會被自動取消，只是不能再新增。見[方案與配額](https://toolowner.com/docs/plans.html)。
+- **MCP：Agent 標籤與工具篩選。** 遠端 MCP 的 Token 可以加上 Agent 名稱，清單會顯示每個 Agent 與它的權限範圍，仍然各自撤銷；收件匣草稿也會標明來源 Agent。工具數量超過門檻時，改由 `find_tools` 回傳符合需求且在權限內的工具定義。
+- **編輯器與手機版打磨。** 編輯時標題只顯示一次；浮動工具列拖曳時不會超出欄位或蓋住側邊欄；Aa 面板留在視窗內；360 px 的手機版面也一併校準。
+
+### 安全
+- **私密行不進搜尋。** `!!` 防窺行與 `{{secret:}}` 內嵌機密，在建立搜尋索引前就被移除，筆記與對話內容都一樣：不會被搜尋比對，也不會出現在結果摘錄中。
 
 ## 2026 年 12 月 4–5 日（第二輪）
 
