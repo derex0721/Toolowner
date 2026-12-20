@@ -1,0 +1,8 @@
+{
+  "name": "toolowner",
+  "description": "Agent skills for the Toolowner companion CLI and the public Toolowner docs.",
+  "author": { "name": "Toolowner", "url": "https://toolowner.com" },
+  "homepage": "https://toolowner.com",
+  "repository": "https://github.com/derex0721/Toolowner",
+  "keywords": ["toolowner", "notes", "cli", "mcp", "local-first"]
+}

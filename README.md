@@ -45,6 +45,7 @@ A local-first personal capability layer: tools, notes and chat in one private wo
 | 📘 **Product guide** (Traditional Chinese) | [docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md): getting started, every workspace, cross-device scenarios, FAQ |
 | 🔒 **Security** | [Security & privacy whitepaper](https://toolowner.com/security) · [SECURITY.md](SECURITY.md) |
 | 🤖 **For agents** | [SKILL.md](SKILL.md) · [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md) |
+| 🧩 **Install for agents** | Claude Code `/plugin marketplace add derex0721/Toolowner` · Cursor · Codex · Gemini CLI · manual `npx skills add derex0721/Toolowner --full-depth`. Each command: [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md#install-the-skills) |
 | 🔌 **Setup guides** (Traditional Chinese) | [docs/setup/](docs/setup/README.md): Remote MCP tokens and clients, LINE and Telegram write-only inbox Workers |
 | 📝 **What's new** | [CHANGELOG.md](CHANGELOG.md) |
 | ✉️ **Contact** | [support@toolowner.com](mailto:support@toolowner.com) |
