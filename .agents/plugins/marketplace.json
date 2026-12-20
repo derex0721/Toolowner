@@ -1,0 +1,12 @@
+{
+  "name": "toolowner",
+  "interface": { "displayName": "Toolowner" },
+  "plugins": [
+    {
+      "name": "toolowner",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

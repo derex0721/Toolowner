@@ -1,6 +1,22 @@
 # Installing and calling the toolowner CLI (for agents)
 
-For Claude Code, Codex, Cue and other coding agents. Read `SKILL.md` for when to use each command.
+For Claude Code, Cursor, Codex, Gemini CLI, Cue and other coding agents. Read `SKILL.md` for when to use each command.
+
+## Install the skills
+
+This repository is also an agent plugin with two skills: `toolowner-cli` (the root `SKILL.md`, the only copy; `skills/toolowner-cli/SKILL.md` is a link to it) and `toolowner-docs` (reads the official `llms.txt` before anything else).
+
+| Agent | Install |
+| --- | --- |
+| Claude Code | `/plugin marketplace add derex0721/Toolowner`, then `/plugin install toolowner@toolowner` |
+| Cursor | `git clone https://github.com/derex0721/Toolowner ~/.cursor/plugins/local/toolowner`, then **Developer: Reload Window** |
+| Codex | `codex plugin marketplace add derex0721/Toolowner`, then install `toolowner` from the plugin list |
+| Gemini CLI | `gemini extensions install https://github.com/derex0721/Toolowner` |
+| Other agents | `npx skills add derex0721/Toolowner --full-depth` |
+
+The skills only tell an agent how to work; the `toolowner` command itself still comes from the next section.
+
+To let an agent read your notes, connect Remote MCP by following [docs/setup/remote-mcp.md](docs/setup/remote-mcp.md). The endpoint and token are personal and are never in this repository; use the `<ENDPOINT>` and `<TOKEN>` placeholders there and never paste a token into a chat.
 
 ## Requirements
 
@@ -67,5 +83,6 @@ toolowner undo --receipt r-20261125093000-1a2b3c4d --output-format json
 | `missing_input` | No `--in`, `--text` or piped input | Pass one of them |
 | `card_invalid` | Fewer than 3 or more than 8 links, no name, or a link that is not http/https | Fix the rows listed in the message |
 | `changed_since_write` | The file was edited after the write | Check it; `--force` undoes anyway |
+| `skills/toolowner-cli/SKILL.md` is a one-line text file (Windows) | Git did not create the link | Run `git config --global core.symlinks true` (Windows needs Developer Mode), then clone again |
 | `toolowner: command not found` | The CLI is not installed or not on `PATH` | Run `npm install -g toolowner`, then open a new shell |
 | `guard scan` finds nothing in a key | The shape is not one Toolowner recognises | Treat the text as sensitive anyway; the scan lowers risk, it does not prove absence |

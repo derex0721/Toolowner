@@ -45,6 +45,7 @@
 | 📘 **產品與操作指南** | [docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md)：快速開始、各工作區操作、跨裝置情境、常見問題 |
 | 🔒 **安全** | [安全與隱私白皮書](https://toolowner.com/security) · [SECURITY.md](SECURITY.md) |
 | 🤖 **給 Agent** | [SKILL.md](SKILL.md) · [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md) |
+| 🧩 **安裝給 Agent** | Claude Code `/plugin marketplace add derex0721/Toolowner` · Cursor · Codex · Gemini CLI · 手動 `npx skills add derex0721/Toolowner --full-depth`。各平台指令見 [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md#install-the-skills) |
 | 🔌 **設定指南** | [docs/setup/](docs/setup/README.md)：Remote MCP Token 與用戶端、LINE／Telegram 唯寫收件匣 Worker |
 | 📝 **更新日誌** | [CHANGELOG.md](CHANGELOG.md) |
 | ✉️ **聯絡** | [support@toolowner.com](mailto:support@toolowner.com) |

@@ -1,0 +1,12 @@
+{
+  "name": "toolowner",
+  "description": "Toolowner agent skills",
+  "owner": { "name": "Toolowner", "url": "https://toolowner.com" },
+  "plugins": [
+    {
+      "name": "toolowner",
+      "source": "./",
+      "description": "Agent skills for the Toolowner companion CLI and the public Toolowner docs."
+    }
+  ]
+}
