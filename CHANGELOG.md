@@ -7,13 +7,60 @@ What has shipped in the Toolowner web app (https://app.toolowner.com), newest fi
 ## 19 December 2026
 
 ### New
-- **“Saved” search, one box across tabs.** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> has an All / Saved switch. “Saved” searches My Note, Bookmarks, the tool library and the studio in one go, never chat history. Locked items match by title only, with no excerpt, link or tags.
+- **"Saved" search in <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>.** The palette has an **All / Saved** switch. *Saved* searches My Note, Bookmarks, the tool library and the studio in one go, never chat history. Locked items match by title only, with no excerpt, link or tags.
+- **Search and chat no longer leak private lines.** Lines starting with `!!` and inline `{{secret:}}` values are removed before anything is indexed, in notes and in chat alike, so they cannot be matched or shown in a result excerpt. See [SECURITY.md](SECURITY.md#private-lines--and-inline-secrets-secret).
+- **Remote MCP: agent labels and a tool filter.** A token can carry an agent name; the list shows each agent with its scopes, and every token is still revoked on its own. Inbox drafts name the agent that wrote them. When a token can use more than 16 tools, the list offers one read-only `find_tools`, which returns up to 8 matching tool definitions that fit the token's scopes (word overlap, no model call). With today's four tools this mode does not apply.
 - **Pinned bookmark categories by plan.** Free 1, Pro 3, and 3 for everyone during Beta. When Beta ends, pins already over the limit are not removed automatically; you just cannot add more. See [Plans & quotas](https://toolowner.com/docs/plans.html).
-- **Remote MCP: agent labels and a tool filter.** A token can carry an agent name; the list shows each agent with its scopes, and each token is still revoked on its own. Inbox drafts name the agent that wrote them. Above a tool-count threshold, `find_tools` returns only the matching tool definitions that fit the token's scopes.
-- **Editor and phone polish.** The title shows once while editing, the floating toolbar stays inside its column and clear of the side bar when dragged, the Aa panel stays inside the window, and the 360 px phone layout is tuned.
+- **Editor and phone polish.** The title shows once while editing; the floating toolbar stays inside its column and clear of the side bar when dragged; the Aa panel stays inside the window; the 360 px phone layout is tuned too.
 
 ### Security
-- **Private lines stay out of search.** Lines starting with `!!` and inline `{{secret:}}` values are removed before search indexing, in notes and in chat alike, so they cannot be matched or shown in a result excerpt.
+- **Private lines stay out of search.** A `!!` line is a display cover, not encryption: the text stays in the note. To encrypt a note, lock it with a password. Matching is rule-based on the `!!` prefix and the `{{secret:}}` syntax.
+- **"Saved" never reads chat history, and locked items match by title only.**
+
+## 18 December 2026
+
+### New
+- **Beta is open with every feature; the early-bird support plan is open.** During Beta every feature is free to try. The early-bird support plan is open alongside it with no countdown; price and conditions are shown before any purchase. Details on the [plans page](https://toolowner.com/docs/plans.html).
+- **Chat's four-layer navigation and strict local mode.** As you type, an intent-preview pill says which layer a sentence will take: on the device at 0 tokens, a zero-tracking Deep Link (or your own Search API), or an AI chat. Strict local mode answers only from your notes: no support is marked `UNKNOWN`, notes that disagree are marked `CONFLICT`. A quiet hint to save a `/command` appears only when something is worth saving, and the choice is yours.
+- **More room, and notes that come back to you.** Local encrypted backups and BYOS are gzip-compressed before they are encrypted, shrinking text content by about 6.5×–34×; local OPFS storage is split into hot and cold tiers. An empty page fills with a sample in one tap, and My Note's "Revisit" reminder brings older notes back.
+- **A Telegram way in.** A Telegram Mini App and an Inbox capture entry send text and links into your Toolowner inbox from inside Telegram. The Inbox Bot is part of Pro (every feature is open during Beta).
+
+### Security
+- **A least-privilege gate for MCP.** MCP Profiles start at the smallest set, "read-only research"; anything more is added by you. Before each approval a short summary shows where it goes, what leaves your device and whether it can be undone.
+- **Telegram is not end-to-end encrypted.** Messages pass through Telegram. See [SECURITY.md](SECURITY.md#line-and-telegram-inbox-bridges-self-hosted).
+
+## 7 December 2026
+
+### New
+- **Save a Chat reply as a `/command`, and repair it in one tap.** A repeatable task becomes a `[0T]` (local template, 0 tokens) or `[AI]` (short instruction) slash command in 3 seconds, kept as an ordinary note in My Note; type `/` to list them. When one drifts, one tap asks AI for a fix, written back into the same command only when you press it.
+- **Personal link card, upgraded.** A photo, an emoji per link, automatic light and dark, and a 1200×630 Open Graph cover drawn on your device. Export one `index.html`, or a self-host pack `.zip` with `links.json` and a `/go/:slug` redirect.
+- **Collections overview, long-press reorder, one-tap copy link.** A Raindrop-style overview with live counts: create, rename or remove categories (no bookmark is deleted). Hold a row for about 0.3 s to drag it into place; the order travels with encrypted sync. Every bookmark copies its full address in one tap.
+
+### Security
+- **Locked notes are never listed as commands**, and an AI-proposed repair is applied only when you tap it.
+- **The link card's redirect logs no IP and sets no cookie.**
+
+## 6 December 2026
+
+### New
+- **Live, seamless sync across devices (Beta).** Change something on the phone and the computer updates quietly within about 1–2 seconds. What you are editing is never overwritten.
+
+### Security
+- **The wake-up signal carries no content.** Two fields only: a random device code and a time, on a channel name derived from your sync key; no content, e-mail or account id. See [SECURITY.md](SECURITY.md#end-to-end-encrypted-sync-beta).
+
+## 5 December 2026 (third round)
+
+### New
+- **Progressive sedimentation: task blueprints and cross-agent packs.** Mark steps in My Note as `## [AI]` or `## [0T]`; the blueprint drawer in Chat settles stable results into 0-token steps, then packs them as a Prompt Pack, `SKILL.md` or Remote MCP task card for an outside agent. xAI (Grok) is an option.
+- **Bookmark cover thumbnails and row shortcuts.** A cover is fetched once through Toolowner's own proxy when you save and kept as a WebP on this device; icons fall back to `/favicon.ico`, and you can fetch again. List rows end with ✎ / ↗, and grid cards without a cover line up at the same height.
+- **My Note: tags with 0 notes, and safe tag delete.** The **+** in the All tags drawer creates a tag before any note uses it; deleting it in the ✎ panel removes the tag from unlocked notes only. No note is deleted.
+- **A private LINE inbox bot and clean Instagram capture.** A Cloudflare Worker template you host turns text and links sent to your own LINE Official Account into inbox drafts. The Chrome extension captures Instagram posts cleanly, with no new permission. See [docs/setup/](docs/setup/README.md).
+
+### Security
+- **Packs leave out locked notes, and hide private lines first.** Packing uses fixed templates and calls no model; `!!` lines and `{{secret:}}` values are hidden, then keys, e-mails, paths on your computer and invisible characters are removed. You see the full text and a deliberately high token estimate before export, and nothing is sent for you.
+- **xAI only at `https://api.x.ai`.** Its key stays on this device and is never synced; every call is still masked and approved.
+- **Bookmark covers: 0 third-party requests while browsing.** Browsing shows local `blob:` images.
+- **The LINE bridge writes only to your inbox,** every message must pass the signature check and allow-list, and it is not end-to-end encrypted (messages pass through LINE).
 
 ## 4–5 December 2026 (second round)
 
@@ -172,13 +219,60 @@ Toolowner 體驗版（https://app.toolowner.com）已上線的內容，由新到
 ## 2026 年 12 月 19 日
 
 ### 新增
-- **「已沉澱」搜尋：一次找遍。** <kbd>Ctrl</kbd>／<kbd>⌘</kbd> + <kbd>K</kbd> 多了「全部／已沉澱」切換。「已沉澱」一次搜尋 My Note、收藏、工具庫與工作室，不含對話紀錄；上鎖的項目只比對標題，不顯示摘錄、連結或標籤。
+- **「已沉澱」搜尋：<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> 一次找遍。** 面板多了「全部／已沉澱」切換。「已沉澱」一次搜尋 My Note、收藏、工具庫與工作室，不含對話紀錄；上鎖的項目只比對標題，不顯示摘錄、連結或標籤。
+- **搜尋與對話不洩漏私密行。** 以 `!!` 開頭的防窺行與 `{{secret:}}` 內嵌機密，在建立索引之前就先移除，筆記與對話內容都一樣，所以不會被比對到，也不會出現在結果摘錄中。詳見 [SECURITY.md](SECURITY.md)。
+- **遠端 MCP：Agent 標籤與工具篩選。** Token 可以加上 Agent 名稱，清單會顯示每個 Agent 與它的權限範圍，仍然各自撤銷；收件匣草稿也會標明來源 Agent。Token 可用的工具超過 16 個時，清單只先提供一個唯讀的 `find_tools`，回傳最多 8 個符合需求、且在該 Token 權限範圍內的工具定義（只比對字詞，不呼叫任何模型）；目前四個工具不會進入這個模式。
 - **收藏分類置頂分級。** Free 1 個、Pro 3 個，Beta 階段所有人 3 個。Beta 結束後，既有超額的置頂不會被自動取消，只是不能再新增。見[方案與配額](https://toolowner.com/docs/plans.html)。
-- **MCP：Agent 標籤與工具篩選。** 遠端 MCP 的 Token 可以加上 Agent 名稱，清單會顯示每個 Agent 與它的權限範圍，仍然各自撤銷；收件匣草稿也會標明來源 Agent。工具數量超過門檻時，改由 `find_tools` 回傳符合需求且在權限內的工具定義。
-- **編輯器與手機版打磨。** 編輯時標題只顯示一次；浮動工具列拖曳時不會超出欄位或蓋住側邊欄；Aa 面板留在視窗內；360 px 的手機版面也一併校準。
+- **編輯器與手機版打磨。** 編輯時標題只顯示一次；浮動工具列拖曳時不會超出欄位或蓋住側邊欄；Aa 面板留在視窗內；360px 的手機版面也一併校準。
 
 ### 安全
-- **私密行不進搜尋。** `!!` 防窺行與 `{{secret:}}` 內嵌機密，在建立搜尋索引前就被移除，筆記與對話內容都一樣：不會被搜尋比對，也不會出現在結果摘錄中。
+- **私密行不進搜尋。** `!!` 防窺行只是畫面上的遮蓋，不是加密：文字仍在筆記裡；要加密整篇筆記請用密碼鎖。比對規則是 `!!` 開頭與 `{{secret:}}` 語法。
+- **「已沉澱」不讀對話紀錄，上鎖的項目只比對標題。**
+
+## 2026 年 12 月 18 日
+
+### 新增
+- **Beta 全功能開放，早鳥支持方案開放中。** Beta 期間所有功能免費體驗；早鳥支持方案同步開放，沒有倒數截止；價格與條件在購買前都會先顯示。內容見[方案頁](https://toolowner.com/docs/plans.html)。
+- **Chat 四層導航與嚴格本機模式。** 輸入時即時出現意圖預覽藥丸，先告訴你這句話會走哪一層：本機 0 Token、零追蹤的 Deep Link（或你自己的 Search API），或 AI 對話。嚴格本機模式只回答你的筆記：查無依據標 `UNKNOWN`，筆記互相矛盾標 `CONFLICT`。只有在值得存成 `/指令` 時才會輕輕提示，由你決定。
+- **容量與筆記升級。** 本機加密備份與 BYOS 先 gzip 壓縮再加密，文字內容體積縮小約 6.5×–34×；本機 OPFS 分冷熱兩層存放。空白頁一鍵放入範例，My Note 的「溫故知新」會提醒你回看舊筆記。
+- **Telegram 入口。** Telegram Mini App 與 Inbox 收集入口：在 Telegram 裡把文字與連結送進 Toolowner 的收件匣。Inbox Bot 屬於 Pro（Beta 期間全功能開放）。
+
+### 安全
+- **MCP 最小權限閘門。** MCP Profiles 預設是「唯讀研究」這組最小權限，要更多權限由你自己加。每次審批前先給一段摘要：送往哪裡、哪些內容會離開本機、事後能不能復原。
+- **Telegram 不是端對端加密。** 訊息會經過 Telegram。詳見 [SECURITY.md](SECURITY.md)。
+
+## 2026 年 12 月 7 日
+
+### 新增
+- **Chat 回覆存成 `/指令`，跑偏時一鍵自癒回寫。** 可重複的任務 3 秒存成 `[0T]`（本機範本，0 Token）或 `[AI]`（精簡指令）斜線指令，本體就是 My Note 裡的一則筆記；輸入 `/` 就列出。跑偏時按一下請 AI 提出修正，你按下才寫回同一則指令。
+- **個人連結名片升級。** 頭像、每條連結的 Emoji、自動深淺色，並在本機畫出 1200×630 的 OG 封面圖。匯出單檔 `index.html`，或自架包 `.zip`（含 `links.json` 與 `/go/:slug` 轉址）。
+- **收藏夾總覽、長按拖曳排序、一鍵複製連結。** Raindrop 式的收藏夾總覽，數量一眼看清，可新增、改名、移除分類（書籤不刪）；清單長按約 0.3 秒即可拖曳排序，順序隨加密同步；每筆收藏都能一鍵複製完整網址。
+
+### 安全
+- **上鎖筆記一律不列為指令**，AI 提出的修正要你按下才寫回。
+- **連結名片的轉址不記 IP、不設 Cookie。**
+
+## 2026 年 12 月 6 日
+
+### 新增
+- **即時無感的跨裝置同步（Beta）。** 手機改完，電腦約 1–2 秒內自動靜默更新；編輯中的內容不會被覆蓋。
+
+### 安全
+- **喚醒訊號不含任何內容。** 只有兩個欄位：隨機的裝置代號與時間，頻道名稱由同步金鑰衍生；沒有內容、Email 或帳號 ID。詳見 [SECURITY.md](SECURITY.md)。
+
+## 2026 年 12 月 5 日（第三輪）
+
+### 新增
+- **漸進式沉澱：任務藍圖與跨 Agent 打包。** My Note 裡的步驟標成 `## [AI]` 或 `## [0T]`，Chat 藍圖抽屜把穩定的結果沉澱成 0 Token，再打包成 Prompt Pack、`SKILL.md` 或 Remote MCP 任務卡交給外部 Agent。可自選 xAI（Grok）。
+- **收藏封面縮圖與列上快捷鈕。** 存入時經 Toolowner 自家代理抓一次封面，存成這台裝置上的 WebP；圖示最後退回 `/favicon.ico`，可重新抓取。清單列右側有 ✎ ／ ↗，格狀卡片沒有封面也等高對齊。
+- **My Note：先建 0 篇的標籤，安全刪除標籤。** 「全部標籤」抽屜的 **+** 可先建立還沒有筆記的標籤；在 ✎ 面板內刪除，只從未上鎖筆記移除標籤，筆記本身不刪。
+- **私人 LINE 收件 Bot 與 Instagram 乾淨擷取。** 自架的 Cloudflare Worker 範本把傳給自己 LINE 官方帳號的文字與連結變成收件匣草稿。Chrome 擴充功能乾淨擷取 Instagram 貼文，不新增權限。見 [docs/setup/](docs/setup/README.md)。
+
+### 安全
+- **打包一律排除上鎖筆記，並先遮蔽私密行。** 打包是固定模板、不呼叫任何模型；`!!` 防窺行與 `{{secret:}}` 先遮蔽，再去除金鑰、Email、你電腦上的路徑與不可見字元。匯出前顯示全文與刻意高估的 Token 數，不會自己送出。
+- **xAI 只放行 `https://api.x.ai`。** 金鑰只在這台裝置，不同步；每次呼叫照樣遮罩與核准。
+- **收藏封面：瀏覽時 0 第三方請求。** 瀏覽時顯示的是本機的 `blob:` 圖片。
+- **LINE 橋接只寫入你的收件匣**，每則訊息都要通過驗簽與白名單，且不是端對端加密（訊息會經過 LINE）。
 
 ## 2026 年 12 月 4–5 日（第二輪）
 
