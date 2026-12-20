@@ -41,6 +41,7 @@
 | | |
 | --- | --- |
 | 🌐 **官網** | [toolowner.com](https://toolowner.com) |
+| 📚 **說明文件** | [toolowner.com/docs](https://toolowner.com/docs/) · [方案與配額](https://toolowner.com/docs/plans.html) |
 | 📘 **產品與操作指南** | [docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md)：快速開始、各工作區操作、跨裝置情境、常見問題 |
 | 🔒 **安全** | [安全與隱私白皮書](https://toolowner.com/security) · [SECURITY.md](SECURITY.md) |
 | 🤖 **給 Agent** | [SKILL.md](SKILL.md) · [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md) |
@@ -70,6 +71,14 @@
 **04 · Studio：靜態微應用與個人連結名片。** 把做好的頁面釘成純靜態微應用，打開時不執行任何程式；填好名稱與 3–8 個連結，存成一個不含程式碼的 `.html` 名片，放到你自己的空間。
 
 其他還有：合併 PDF 與 Excel、圖片與影片壓縮、ZIP 打包、JSON 格式化、繁簡轉換、OCR、個資遮罩與連結清洗、斜線命令、可重複使用的配方，以及你自己的 AI 服務商（OpenAI、Anthropic、Google Gemini、OpenRouter，或你自己電腦上的模型）。每一項功能與它的邊界，都寫在[全部功能](https://toolowner.com/features)頁。
+
+### 2026 年 12 月 19 日新增
+
+- **「已沉澱」搜尋：一次找遍。** <kbd>Ctrl</kbd>／<kbd>⌘</kbd> + <kbd>K</kbd> 多了「全部／已沉澱」切換。「已沉澱」一次搜尋 My Note、收藏、工具庫與工作室，不含對話紀錄；上鎖的項目只比對標題，不顯示摘錄、連結或標籤。
+- **搜尋與對話不洩漏私密行。** `!!` 防窺行與 `{{secret:}}` 內嵌機密，在建立搜尋索引前就被移除，筆記與對話內容都一樣：不會被搜尋比對，也不會出現在結果摘錄中。
+- **收藏分類置頂分級。** Free 1 個、Pro 3 個，Beta 階段所有人 3 個。Beta 結束後，既有超額的置頂不會被自動取消，只是不能再新增。
+- **MCP：Agent 標籤與工具篩選。** 遠端 MCP 的 Token 可以加上 Agent 名稱，清單會顯示每個 Agent 與它的權限範圍，仍然各自撤銷；收件匣草稿也會標明來源 Agent。工具數量超過門檻時，改由 `find_tools` 回傳符合需求且在權限內的工具定義。
+- **編輯器與手機版打磨。** 編輯時標題只顯示一次；浮動工具列拖曳時不會超出欄位或蓋住側邊欄；Aa 面板留在視窗內；360 px 的手機版面也一併校準。
 
 ### 2026 年 12 月中旬新增
 
@@ -124,6 +133,28 @@
 - **防護記錄。** 設定 › 隱私列出最近 50 次外部 AI 呼叫，只有計數（路線、遮了幾項、Tier、校驗結果），沒有任何內容。
 - **給 Agent 用的伴侶 CLI（v1）。** `toolowner note split / join / eval`、`toolowner card build`、`toolowner guard scan` 與 `toolowner undo`：把 App 本身的 My Note、連結名片與脫敏函式帶到命令列，離線執行，支援 `--dry-run`、`--schema`、JSON 輸出，每次寫檔都有可復原的 receipt。以 `npm install -g toolowner` 安裝（Node.js 22.18 以上，零相依；[GitHub Releases](https://github.com/derex0721/Toolowner/releases/tag/cli-v1.0.0) 也有）。請見 [SKILL.md](SKILL.md) 與 [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md)。
 
+## 方案
+
+Free 永久免費。Pro 目前是 Beta 階段：所有 Pro 功能對所有人開放，早鳥支持方案開放中、沒有截止日期；價格與條件會在購買前清楚列出。Pro 到期後，你既有的雲端資料與加密附件永遠可以下載與刪除。詳見[方案與配額](https://toolowner.com/docs/plans.html)。
+
+| 項目 | Free（永久免費） | Pro（Beta 期間全功能開放） |
+| --- | --- | --- |
+| 本機工作台（My Note、收藏、回看提醒、L0／L1 工具） | 完整提供 | 完整提供 |
+| Chat 四層導航：零追蹤 Deep Link ＋ 自帶金鑰的 AI | 提供 | 提供 |
+| 嚴格本機模式 | 提供 | 提供 |
+| 本機 gzip 加密備份、OPFS 冷熱分層 | 提供 | 提供 |
+| 區網 P2P 互傳 | 提供 | 提供 |
+| BYOS（自帶 WebDAV／S3 同步與掛載） | 永久免費 | 永久免費 |
+| 收藏分類置頂 | 1 個 | 3 個 |
+| 多裝置 E2EE 雲端即時同步 | — | 提供 |
+| 加密筆記附件 | — | 1 GB；單檔上限 10 MiB，不收影片 |
+| 遠端 MCP ＋ Profiles | — | 提供 |
+| Telegram Inbox Bot | — | 提供 |
+| 結晶 `/` 指令 | — | 無上限 |
+| 自帶 Search API（BYO Search API） | — | 提供 |
+
+Beta 期間，所有人的收藏分類置頂都可以用到 3 個。
+
 ## 隱私與安全摘要
 
 - **資料預設留在本機。** 筆記、待辦與工具處理的內容，預設只存在這台裝置的瀏覽器。本機工具不發出請求，離線也照樣能用。
@@ -150,8 +181,6 @@
 Toolowner 是獨立開發的產品。如果它幫你省下時間，歡迎支持後續開發：
 
 <a href="https://buymeacoffee.com/derexlee"><img alt="請我喝杯咖啡" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-derexlee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=1B1E1C"></a>
-
-更多贊助方式（OEN 應援、綠界 ECPay）即將加入。
 
 ## 授權
 

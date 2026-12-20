@@ -41,6 +41,7 @@ A local-first personal capability layer: tools, notes and chat in one private wo
 | | |
 | --- | --- |
 | 🌐 **Website** | [toolowner.com](https://toolowner.com) |
+| 📚 **Docs** (Traditional Chinese) | [toolowner.com/docs](https://toolowner.com/docs/) · [Plans & quotas](https://toolowner.com/docs/plans.html) |
 | 📘 **Product guide** (Traditional Chinese) | [docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md): getting started, every workspace, cross-device scenarios, FAQ |
 | 🔒 **Security** | [Security & privacy whitepaper](https://toolowner.com/security) · [SECURITY.md](SECURITY.md) |
 | 🤖 **For agents** | [SKILL.md](SKILL.md) · [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md) |
@@ -68,6 +69,14 @@ Most AI tools send everything to a server and bill you per request. Toolowner do
 **03 · Capture on the phone, pick up on the computer.** Sync (Beta) is optional: content is sealed with AES-256-GCM on your device before it is uploaded, and the server only ever holds ciphertext. Photograph text (OCR on the device), save a shared link or jot a note on the phone, and keep writing on the computer; a long read saved at the desk is there on the phone. A new device joins with a plain white QR code or a one-time pairing code, and you tick which items sync. For a quick file between two devices on the same network, type a 6-digit code or scan its QR: the file goes peer to peer over WebRTC and never through a server, and the relay passes only an encrypted handshake (Beta).
 
 **04 · Studio: static mini-apps and a personal link card.** Pin a page you made as a static mini-app that runs nothing when opened. Fill in a name and 3–8 links and save one `.html` link card with no code in it, to host wherever you like.
+
+### New on 19 December 2026
+
+- **“Saved” search: one box across tabs.** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> now has an All / Saved switch. “Saved” searches My Note, Bookmarks, the tool library and the studio in one go, never chat history. Locked items match by title only, with no excerpt, link or tags.
+- **Search and chat no longer leak private lines.** Lines starting with `!!` and inline `{{secret:}}` values are removed before search indexing, in notes and in chat alike, so they cannot be matched or shown in a result excerpt.
+- **Pinned bookmark categories by plan.** Free 1, Pro 3, and 3 for everyone during Beta. When Beta ends, pins already over the limit are not removed automatically; you just cannot add more.
+- **Remote MCP: agent labels and a tool filter.** A token can carry an agent name; the list shows each agent with its scopes, and each token is still revoked on its own. Inbox drafts name the agent that wrote them. Above a tool-count threshold, `find_tools` returns only the matching tool definitions that fit the token's scopes.
+- **Editor and phone polish.** The title shows once while editing, the floating toolbar stays inside its column and clear of the side bar when dragged, the Aa panel stays inside the window, and the 360 px phone layout is tuned.
 
 ### New in mid-December 2026
 
@@ -124,6 +133,28 @@ The step-by-step guide is in **[docs/PRODUCT-GUIDE.md](docs/PRODUCT-GUIDE.md)**.
 
 More: PDF and Excel merging, image and video compression, ZIP packing, JSON formatting, Chinese conversion, OCR, personal-data masking and link cleaning, slash commands, reusable recipes, and your own AI provider (OpenAI, Anthropic, Google Gemini, OpenRouter or a model on your own machine). The full list, each with its boundary, is on the [features page](https://toolowner.com/features).
 
+## Plans
+
+Free is permanent. Pro is in Beta: every Pro feature is open to everyone for now, and the early-bird support plan is open with no end date; price and conditions are shown before any purchase. After Pro ends, your existing cloud data and encrypted attachments can always be downloaded and deleted. Details: [Plans & quotas](https://toolowner.com/docs/plans.html).
+
+| | Free (permanent) | Pro (open during Beta) |
+| --- | --- | --- |
+| Local workspace: My Note, Bookmarks, revisit reminders, L0 / L1 tools | Full | Full |
+| Chat's four-layer navigation: zero-tracking Deep Links plus your own AI key | ✓ | ✓ |
+| Strict local mode | ✓ | ✓ |
+| Local gzip-compressed encrypted backups, OPFS hot / cold tiers | ✓ | ✓ |
+| LAN peer-to-peer transfer | ✓ | ✓ |
+| BYOS: your own WebDAV / S3 sync and mounting | Free for good | Free for good |
+| Pinned bookmark categories | 1 | 3 |
+| Multi-device E2EE live cloud sync | — | ✓ |
+| Encrypted note attachments | — | 1 GB; 10 MiB per file; no video |
+| Remote MCP with Profiles | — | ✓ |
+| Telegram Inbox Bot | — | ✓ |
+| Crystallized `/` commands | — | Unlimited |
+| BYO Search API | — | ✓ |
+
+During Beta everyone can use 3 pinned categories.
+
 ## Privacy and security at a glance
 
 - **Kept on this device by default.** Notes, to-dos and whatever the tools process stay in your browser on this device. Local tools send nothing and keep working offline.
@@ -150,8 +181,6 @@ Details, known limits and how to check all of this yourself with your browser's 
 Toolowner is built independently. If it saves you time, you can support its development:
 
 <a href="https://buymeacoffee.com/derexlee"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-derexlee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=1B1E1C"></a>
-
-More ways to support (OEN, ECPay) are coming.
 
 ## License
 
