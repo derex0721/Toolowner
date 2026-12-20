@@ -10,7 +10,7 @@ What has shipped in the Toolowner web app (https://app.toolowner.com), newest fi
 - **"Saved" search in <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>.** The palette has an **All / Saved** switch. *Saved* searches My Note, Bookmarks, the tool library and the studio in one go, never chat history. Locked items match by title only, with no excerpt, link or tags.
 - **Search and chat no longer leak private lines.** Lines starting with `!!` and inline `{{secret:}}` values are removed before anything is indexed, in notes and in chat alike, so they cannot be matched or shown in a result excerpt. See [SECURITY.md](SECURITY.md#private-lines--and-inline-secrets-secret).
 - **Remote MCP: agent labels and a tool filter.** A token can carry an agent name; the list shows each agent with its scopes, and every token is still revoked on its own. Inbox drafts name the agent that wrote them. When a token can use more than 16 tools, the list offers one read-only `find_tools`, which returns up to 8 matching tool definitions that fit the token's scopes (word overlap, no model call). With today's four tools this mode does not apply.
-- **Pinned bookmark categories by plan.** Free 1, Pro 3, and 3 for everyone during Beta. Pins already over the limit stay; you just cannot add more.
+- **Pinned bookmark categories by plan.** Free 1, Pro 3, and 3 for everyone during Beta. When Beta ends, pins already over the limit are not removed automatically; you just cannot add more. See [Plans & quotas](https://toolowner.com/docs/plans.html).
 - **Editor and phone polish.** The title shows once while editing; the floating toolbar stays inside its column and clear of the side bar when dragged; the Aa panel stays inside the window; the 360 px phone layout is tuned too.
 
 ### Security
@@ -222,7 +222,7 @@ Toolowner 體驗版（https://app.toolowner.com）已上線的內容，由新到
 - **「已沉澱」搜尋：<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> 一次找遍。** 面板多了「全部／已沉澱」切換。「已沉澱」一次搜尋 My Note、收藏、工具庫與工作室，不含對話紀錄；上鎖的項目只比對標題，不顯示摘錄、連結或標籤。
 - **搜尋與對話不洩漏私密行。** 以 `!!` 開頭的防窺行與 `{{secret:}}` 內嵌機密，在建立索引之前就先移除，筆記與對話內容都一樣，所以不會被比對到，也不會出現在結果摘錄中。詳見 [SECURITY.md](SECURITY.md)。
 - **遠端 MCP：Agent 標籤與工具篩選。** Token 可以加上 Agent 名稱，清單會顯示每個 Agent 與它的權限範圍，仍然各自撤銷；收件匣草稿也會標明來源 Agent。Token 可用的工具超過 16 個時，清單只先提供一個唯讀的 `find_tools`，回傳最多 8 個符合需求、且在該 Token 權限範圍內的工具定義（只比對字詞，不呼叫任何模型）；目前四個工具不會進入這個模式。
-- **收藏分類置頂分級。** Free 1 個、Pro 3 個，Beta 階段全部人 3 個。既有超額的置頂不會被取消，只是不能再新增。
+- **收藏分類置頂分級。** Free 1 個、Pro 3 個，Beta 階段所有人 3 個。Beta 結束後，既有超額的置頂不會被自動取消，只是不能再新增。見[方案與配額](https://toolowner.com/docs/plans.html)。
 - **編輯器與手機版打磨。** 編輯時標題只顯示一次；浮動工具列拖曳時不會超出欄位或蓋住側邊欄；Aa 面板留在視窗內；360px 的手機版面也一併校準。
 
 ### 安全
