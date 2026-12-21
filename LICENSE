@@ -2,14 +2,24 @@ Copyright (c) 2026 Toolowner. All rights reserved.
 
 Toolowner is proprietary, closed-source software.
 
-This repository contains only documentation (the product overview, the changelog,
-the security policy and issue templates). It does not contain, and does not grant
-any licence to, the Toolowner software or its source code.
+This repository contains documentation (the product overview, the changelog, the
+security policy and issue templates) and the files that let an AI agent tool
+connect to Toolowner (see the exception below). It does not contain, and does not
+grant any licence to, the Toolowner software or its source code.
 
 No part of this repository or of the Toolowner software may be copied, reproduced,
 modified, merged, published, distributed, sublicensed, sold, reverse engineered or
 used to create derivative works, in whole or in part, without the prior written
 permission of the copyright holder.
+
+Exception for installing the agent plugin. Despite the paragraph above, an
+individual, and an AI agent tool acting for that individual, may install, copy and
+cache locally the following files from this repository, solely in order to connect
+to or use Toolowner, following INSTALL_FOR_AGENTS.md: SKILL.md, the skills/ folder,
+INSTALL_FOR_AGENTS.md, and the plugin manifests for each platform (.claude-plugin/,
+.cursor-plugin/, .agents/, plugin.json and gemini-extension.json). This exception
+covers only those files and only that purpose; everything else stays under the
+paragraph above.
 
 Use of the Toolowner web app and website is governed by their own terms, which
 will be published at https://toolowner.com.
@@ -22,9 +32,16 @@ CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH IT.
 
 版權所有 (c) 2026 Toolowner。保留一切權利。
 
-Toolowner 為封閉原始碼的商業軟體。本倉庫僅包含說明文件（產品介紹、更新日誌、
-安全政策與問題回報範本），不包含 Toolowner 軟體或其原始碼，亦不授予任何授權。
+Toolowner 為封閉原始碼的商業軟體。本倉庫包含說明文件（產品介紹、更新日誌、
+安全政策與問題回報範本），以及讓 AI Agent 工具連接 Toolowner 的檔案（見下方例外）；
+不包含 Toolowner 軟體或其原始碼，亦不授予軟體或原始碼的任何授權。
 
 未經著作權人事先書面同意，不得以任何形式全部或部分複製、重製、修改、合併、
 公開、散佈、再授權、販售、反向工程本倉庫內容或 Toolowner 軟體，或據以製作
 衍生著作。
+
+外掛安裝例外。儘管有上一段規定，個人及代表該個人的 AI Agent 工具，為了連接或使用
+Toolowner，得依 INSTALL_FOR_AGENTS.md 安裝、複製並在本機快取本倉庫中的下列檔案：
+SKILL.md、skills/、INSTALL_FOR_AGENTS.md，以及各平台的外掛清單（.claude-plugin/、
+.cursor-plugin/、.agents/、plugin.json 與 gemini-extension.json）。本例外僅涵蓋上述
+檔案與上述目的；其餘一切仍適用上一段規定。
