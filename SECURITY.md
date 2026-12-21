@@ -2,7 +2,31 @@
 
 **English** · [繁體中文](#安全政策繁體中文)
 
-Toolowner is closed-source, so this page states exactly what the product does with your data and how you can check it yourself, without reading the code. It summarises the [security & privacy whitepaper](https://toolowner.com/security) (v1.9, Web implementation as of December 2026). If what you observe differs from this document, that is a problem we want to fix.
+Toolowner is closed-source, so this page states exactly what the product does with your data and how you can check it yourself, without reading the code. It summarises the [security & privacy whitepaper](https://toolowner.com/security) (**v2.0 · 2026-12-21**, Web implementation as of December 2026). If what you observe differs from this document, that is a problem we want to fix.
+
+> [!IMPORTANT]
+> **Toolowner is closed-source, proprietary software, and it has not commissioned an independent third-party manual security audit.** Nothing in this document is the result of an outside audit. What stands behind it is the automated checks below and your own ability to check the behaviour with your browser, which is not the same thing; please weigh it accordingly.
+
+**Automated checks in use today**
+
+| Check | How it runs |
+| --- | --- |
+| Type check (`typecheck`) | In CI |
+| Lint ratchet (`lint:ratchet`) | Automated check |
+| SkillSpector scan of the agent skills (`skill-scan`) | Automated check |
+| Unit tests named `security-*`, and the row-level-security (RLS) audit tests | Automated tests |
+| `npm audit` | By hand, from time to time; not automated |
+| CodeQL and Dependabot | **Not enabled in CI yet** |
+
+These checks catch mistakes; they do not prove there are none. To check what the app does with your data without trusting this page, follow [Verify it yourself with the Network panel](#verify-it-yourself-with-the-network-panel).
+
+**What changed in v2.0 (2026-12-21)**
+
+- States up front that Toolowner is closed-source and has no independent third-party manual audit, and lists the automated checks actually in use.
+- Adds the [Data Flow & Privacy Matrix](#data-flow--privacy-matrix).
+- Adds the [Remote MCP Threat Model & Token Lifecycle](#remote-mcp-threat-model--token-lifecycle): token lifetimes, a per-token rate limit, `last_used_at`, and separate lifecycles for the projection and for inbox drafts.
+- Bring-your-own storage: states the web app's connection limit, and that the 50 MiB sync space and the 1 GB Pro attachment quota are separate.
+- Known limits updated to match; the line saying there is no per-token rate limit is replaced.
 
 ## Reporting a vulnerability
 
@@ -20,11 +44,28 @@ In scope: the web app at https://app.toolowner.com, the website at https://toolo
 
 By default everything you create (notes, to-dos, saved skills, tool results) is kept in the browser on this device. On-device tools (compression, conversion, PDF and Excel merging, OCR, personal-data masking, Reader typesetting and so on) process content in the browser and send it nowhere.
 
-Outside AI is used only if you set up a provider yourself (BYO API), and every call shows what will be sent and waits for your approval. Highly sensitive data is never sent.
+Outside AI is used only if you set up a provider yourself (BYO API), and every call shows what will be sent and waits for your approval. Locked notes are never part of what is sent, and known secret shapes are replaced with placeholders first (rule-based, so see [Known limits](#known-limits-stated-plainly)).
 
 **No ads and no tracking.** Toolowner contains no advertising and no third-party analytics or tracking scripts. The features below keep to the same line: browsing bookmarks requests no image from any site, voice input measures loudness without recording, chat route memory keeps a hash instead of your sentence, and the self-host link card logs no IP address and sets no cookie.
 
 **Clearing the local workspace** asks for the confirm word (or your passphrase) and then a native slide-to-confirm control: it fires only when slid to 95 % or more, springs back short of that, ignores a tap on the far end, and works with the keyboard and screen readers.
+
+## Data Flow & Privacy Matrix
+
+Where your content goes, how it is protected on the way, and who can read it. Read the Encryption column literally: "not end-to-end encrypted" means exactly that.
+
+| Path | Where the content goes | Encryption | Who can read it | Default |
+| --- | --- | --- | --- | --- |
+| **Local tools** | Processed in this browser; nothing is sent | None needed: there is no transmission | Whoever can use this device and browser | Always local; works offline |
+| **Local notes (My Note)** | Kept in this browser on this device | A note you lock with a password is sealed with AES-256-GCM. A `!!` line is a screen cover, not encryption | Whoever can use this device and browser; a locked note only with its password | Local only |
+| **E2EE Sync (Beta)** | Ciphertext to Toolowner's sync service (database; private R2 for records over 16 KiB) | End-to-end: sealed with AES-256-GCM on your device before upload | The server sees [metadata](#end-to-end-encrypted-sync-beta) only, never content | Off until you turn it on |
+| **BYOK AI** | From your browser to the provider you set up, after you approve the call on the approval card; known secret shapes become placeholders first. A custom endpoint goes through no Toolowner server | Placeholders (rule-based), then HTTPS, or plain HTTP only to this computer or a private network. **Not end-to-end encrypted** | The provider you chose sees what the approval card shows; locked notes are never included | Off |
+| **Remote MCP** | Unlocked notes or bookmarks, as far as the token scope reaches, are copied to the server as a projection that your AI tool reads through four tools | **Not end-to-end encrypted:** the projection is stored in plaintext while a read-scope token exists | Anyone holding a read-scope token; the server side can read it; locked notes are never in it | Off |
+| **Telegram / LINE bridges** | Your message goes through LINE or Telegram, then a Worker in your own Cloudflare account, then a write-only inbox token into a draft | **Not end-to-end encrypted:** the draft waits in plaintext until your unlocked browser collects it, and only then enters sync | LINE or Telegram, your Cloudflare account, and the server's private inbox while the draft waits | Off; you deploy the Worker |
+| **BYOS (WebDAV / S3)** | Encrypted backups from your browser to your own storage | AES-256-GCM before upload; a plain backup cannot be sent; HTTPS only; credentials stay on this device | Your storage provider sees ciphertext only | Off; web app limited to allowed origins (see [BYOS](#your-own-storage-for-backups-byos)) |
+| **LAN direct transfer (Beta)** | Device to device on the same network; a relay forwards only the encrypted handshake | One-time ECDH key and AES-256-GCM, SHA-256 checked on arrival | The two devices; the relay sees no plaintext and stores nothing | Only when you start a transfer; no account needed |
+
+**Where content can be read outside your device, all of it listed above:** a Remote MCP projection, an inbox draft waiting to be collected, and the outside AI you approve call by call. Every "never" in this document is about one named path (locked notes, for example), not a promise about all paths.
 
 ## End-to-end encrypted sync (Beta)
 
@@ -59,17 +100,47 @@ An endpoint for your own AI tools (Claude Code, Claude Desktop / Cursor, the Ope
 
 | | |
 | --- | --- |
-| **Token** | A scoped Bearer token made in your browser and shown once; the server keeps only its SHA-256. Three scopes (read notes, read bookmarks, write to the inbox) are checked at the endpoint and again in the database. Up to 10 live tokens per account, each revocable at any time. |
+| **Token** | A scoped Bearer token made in your browser and shown once; the server keeps only its SHA-256. Three scopes (read notes, read bookmarks, write to the inbox) are checked at the endpoint and again in the database. Up to 10 live tokens per account, each revocable at any time. Lifetime of 7, 30 or 90 days, or permanent (default 90 days), and a limit of 60 requests a minute per token; see the [threat model](#remote-mcp-threat-model--token-lifecycle). |
 | **Tools** | Four only: `search_notes`, `get_note`, `search_bookmarks` and `create_inbox_note`. No tool edits or deletes existing content. |
-| **Inbox drafts** | `create_inbox_note` writes only a draft to a server-side inbox (up to 200 waiting drafts, 20,000 characters each). A draft becomes a note (tagged `inbox`) only when your unlocked browser collects it, and then enters end-to-end encrypted sync. |
+| **Inbox drafts** | `create_inbox_note` writes only a draft to a server-side inbox (up to 200 waiting drafts, 20,000 characters each; a draft nobody collects expires and is cleaned up after 30 days). A draft becomes a note (tagged `inbox`) only when your unlocked browser collects it, and then enters end-to-end encrypted sync. |
 | **Write-only tokens** | A token with only the inbox scope lists only `create_inbox_note` and can read nothing. A plaintext projection of notes or bookmarks exists on the server only while a token with the matching read scope exists. |
 | **Locked notes** | Always left out, titles included. |
-| **Off or revoked** | Turning the endpoint off revokes every token and deletes the projection in one transaction; revoking the last token deletes it too. Drafts not yet collected stay in the inbox. The endpoint keeps no request log. |
+| **Off or revoked** | Turning the endpoint off revokes every token and deletes the projection in one transaction; revoking the last token deletes it too. Drafts not yet collected stay in the inbox unless you choose to clear them when you revoke (see below). The endpoint keeps no log of request content; each token records only a `last_used_at` time. |
 | **Not supported** | OAuth web connectors. |
 
 **Trade-off, stated plainly.** The tools need something the server can read. While the endpoint is on, the projection they read, your unlocked notes included, is stored on the server in plaintext, outside end-to-end encryption. Anyone holding the token can read it through the four tools. Keep it off if you do not use it.
 
 Step-by-step set-up, written so an AI agent can follow it: [docs/setup/remote-mcp.md](docs/setup/remote-mcp.md).
+
+## Remote MCP Threat Model & Token Lifecycle
+
+**The trade-off behind it.** The tools can only read what the server can read, so the endpoint keeps a plaintext projection of your unlocked notes and bookmarks. The design answer is to keep the token safe, keep the projection to what the scopes need, and make everything end.
+
+| Threat | What could happen | What limits it |
+| --- | --- | --- |
+| **A token leaks** (pasted into a chat, a log or a shared config) | Whoever holds it reads the projection within its scopes until it expires or you revoke it | Shown once; the server stores only its SHA-256; three scopes checked at the endpoint and in the database; a lifetime; revocation of each token on its own; at most 10 live tokens |
+| **Server-side access to the projection** | Unlocked notes and bookmarks are readable there in plaintext while the projection exists | It exists only while a token with the matching read scope exists; locked notes are never in it; it is deleted when the endpoint is turned off or the last such token is revoked; no log of request content is kept |
+| **A note holds instructions an agent follows** (prompt injection) | An agent could be steered by text inside a note it reads | No tool edits or deletes existing content; the only write is `create_inbox_note`, which makes a draft that does nothing until your unlocked browser collects it. This does not control what the agent's other tools do |
+| **The inbox is flooded** | Many or very large drafts pile up | At most 200 waiting drafts, 20,000 characters each, 60 requests a minute per token, 30-day expiry |
+| **A token is forgotten** | It keeps working | Default lifetime 90 days; the token list shows `last_used_at` so an unused one stands out; a permanent token is the one that never ends on its own |
+
+**Token lifecycle**
+
+| Stage | What happens |
+| --- | --- |
+| **Create** | Made in your browser and shown once. You choose its scopes, an optional agent label and a lifetime: 7, 30 or 90 days, or permanent. The default is 90 days. |
+| **Use** | The scope is checked at the endpoint and again in the database. Each token is limited to 60 requests a minute; the limit takes effect with the database migration that adds it, so a deployment that has not applied it yet has no per-token limit. Each use updates the token's `last_used_at`; request content is not logged. |
+| **Expire** | When its lifetime ends the token is no longer accepted. A permanent token never expires; revoke it yourself. |
+| **Revoke** | Any token can be revoked on its own at any time. Revoking the last read-scope token deletes the projection. Turning the endpoint off revokes every token and deletes the projection in one transaction. |
+
+**The projection and the inbox draft are two different things with two different lifecycles.** Clearing one does not clear the other.
+
+| | Projection (plaintext copy of notes or bookmarks) | Inbox draft (written by `create_inbox_note`) |
+| --- | --- | --- |
+| **Made by** | Having a token with a read scope | A token or a bridge with the inbox scope |
+| **Size** | Only what the token's scopes cover; locked notes never | Up to 200 waiting drafts, 20,000 characters each |
+| **Ends when** | The last read-scope token is revoked, or the endpoint is turned off: deleted at once | Your unlocked browser collects it (it becomes a note tagged `inbox` and enters end-to-end encrypted sync), or it expires and is cleaned up after 30 days |
+| **When you revoke** | Cleared (see the row above) | Not cleared by default: when you revoke, you are offered to clear the uncollected drafts as well; otherwise they wait for collection or the 30-day expiry |
 
 ## LINE and Telegram inbox bridges (self-hosted)
 
@@ -115,7 +186,8 @@ Settings › Backup & restore can upload backups to WebDAV or to an S3-compatibl
 - Only AES-256-GCM encrypted backups are uploaded; a plain backup cannot be sent.
 - HTTPS only; `http://` endpoints are refused.
 - Storage credentials stay on this device: they are not synced and not uploaded.
-- **Limit:** the web app's strict Content-Security-Policy blocks any host not on its allow-list, so a storage endpoint must be allowed first. Use through the extension or with designated endpoints is for later.
+- **Limit on the web app.** By default the web app's Content-Security-Policy allows no direct connection to an outside host: only its own origin, plus at most 10 public `https` origins that are listed at build time in `NEXT_PUBLIC_BYOS_ORIGINS`. A storage endpoint not on that list is blocked by the browser before anything is sent. Use through the extension or with designated endpoints is for later.
+- **Two separate quotas.** The 50 MiB per-account limit is for the sync space (large encrypted records in private R2, images in notes included). Pro encrypted note attachments have their own quota of 1 GB (10 MiB per file, no video). Neither draws on the other.
 
 ## Images in notes
 
@@ -183,8 +255,8 @@ Open your browser's developer tools (F12, or ⌥⌘I on a Mac), go to the **Netw
 - Recovery-key takeover is rate-limited: five wrong tries in a row lock it for an hour, and every try is logged.
 - Key rotation is not implemented yet.
 - While the Remote MCP endpoint is on, the projection it reads, your unlocked notes included, is stored on the server in plaintext, and anyone holding the token can read it. Turning it off or revoking the token clears it; locked notes are never in it.
-- Bring-your-own storage works only with endpoints the web app's Content-Security-Policy allows.
-- Private R2 has a 50 MiB limit per account by default.
+- Bring-your-own storage works only with endpoints the web app's Content-Security-Policy allows: by default none, only the app's own origin and up to 10 public `https` origins set at build time.
+- Private R2 has a 50 MiB limit per account by default for the sync space. Pro encrypted note attachments have a separate 1 GB quota.
 - Revoking a device does not rotate keys: a revoked device keeps what it already downloaded and the Vault Key; the server can only stop it from getting new ciphertext. A device revoked before the 4 December 2026 hardening that has not connected since is not yet covered by the sign-in binding.
 - QR key transfer needs a local copy of the Vault Key on each unlocked device (sealed under a non-exportable key). A malicious script running in an unlocked page, which could already read the synced data there, could now also carry the raw key away. The copy is made at every unlock, whether or not you pair by QR; a device last unlocked before 4 December 2026 has none and shows the older QR until it is unlocked again.
 - The 6-digit LAN code has a million combinations. Someone watching the relay could try them offline to find the channel; PBKDF2 and the 5-minute life slow this but do not rule it out, and a correct guess in time could in theory impersonate one end. The manual exchange avoids the relay entirely. Guest networks or AP isolation may block direct transfer.
@@ -196,18 +268,43 @@ Open your browser's developer tools (F12, or ⌥⌘I on a Mac), go to the **Netw
 - The conversation digest uses keyword rules: it can miss a decision that was never stated outright, or pick up a quoted sentence. Expand it to see every original message.
 - "✓ Update /name" appears only under free-text model replies.
 - When you save a bookmark or fetch its cover again, the target site sees one request from Cloudflare (not your IP). The fetch endpoint's rate limit is best effort.
-- The Remote MCP projection can lag a few seconds, and there is no per-token request rate limit.
+- The Remote MCP projection can lag a few seconds. The per-token limit of 60 requests a minute takes effect with the database migration that adds it; before it is applied there is no per-token limit.
+- A permanent Remote MCP token stays valid until you revoke it, and revoking a token does not clear uncollected inbox drafts unless you choose that.
 - The guard log and the AI context version history live only on this device: clearing site data or changing devices removes them.
 - A compressed sync record can be read only by devices updated to the 3 December 2026 build or later; older builds skip it (no misreading, no damage) until they are updated.
 - Persistent storage is a request the browser may decline.
-- No third-party security audit report is available at this time.
+- No independent third-party manual security audit has been commissioned, so there is no audit report to link. The automated checks listed at the top are not a substitute for one.
 - A compromised device or browser is out of scope: local data can be read in that case too.
 
 ---
 
 # 安全政策（繁體中文）
 
-Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處理你的資料，以及你不必讀程式碼、也能自己檢查的方法。內容整理自[安全與隱私白皮書](https://toolowner.com/security)（v1.9，2026 年 12 月的 Web 版實作）。如果你觀察到的與這裡寫的不同，那就是我們該修的問題。
+Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處理你的資料，以及你不必讀程式碼、也能自己檢查的方法。內容整理自[安全與隱私白皮書](https://toolowner.com/security)（**v2.0 · 2026-12-21**，2026 年 12 月的 Web 版實作）。如果你觀察到的與這裡寫的不同，那就是我們該修的問題。
+
+> [!IMPORTANT]
+> **Toolowner 是閉源的專有軟體，且尚未委託獨立第三方進行人工安全稽核。** 本文件的任何內容都不是外部稽核的結果。它背後是下列自動化檢查，以及你自己用瀏覽器檢查行為的能力；這兩者不等於外部稽核，請據此評估。
+
+**目前實際採用的自動化檢查**
+
+| 檢查 | 執行方式 |
+| --- | --- |
+| 型別檢查（`typecheck`） | 在 CI 執行 |
+| Lint ratchet（`lint:ratchet`） | 自動化檢查 |
+| SkillSpector 掃描 Agent 技能（`skill-scan`） | 自動化檢查 |
+| 名稱為 `security-*` 的單元測試，以及資料列層級安全（RLS）稽核測試 | 自動化測試 |
+| `npm audit` | 定期手動執行，未自動化 |
+| CodeQL 與 Dependabot | **CI 尚未啟用** |
+
+這些檢查能抓出錯誤，不能證明沒有錯誤。想不靠這份文件、自己確認 App 怎麼處理你的資料，請照著[用 Network 面板自己驗證](#用-network-面板自己驗證)做。
+
+**v2.0（2026-12-21）變更摘要**
+
+- 開頭明確說明 Toolowner 為閉源軟體、沒有獨立第三方人工稽核，並列出實際採用的自動化檢查。
+- 新增[資料流向與隱私矩陣](#資料流向與隱私矩陣data-flow--privacy-matrix)。
+- 新增 [Remote MCP 威脅模型與 Token 生命週期](#remote-mcp-威脅模型與-token-生命週期)：Token 有效期限、每個 Token 的限流、`last_used_at`，以及投影與收件匣草稿各自獨立的生命週期。
+- 自備雲端空間：說明網頁版的連線限制，並釐清 50 MiB 同步空間與 Pro 1 GB 附件配額是兩個獨立配額。
+- 已知限制同步更新；「沒有每個 Token 的請求速率限制」一句已改寫。
 
 ## 回報安全漏洞
 
@@ -225,11 +322,28 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 
 預設情況下，你建立的一切（筆記、待辦、已存的技能、工具結果）都只存在這台裝置的瀏覽器。本機工具（壓縮、轉檔、合併 PDF 與 Excel、OCR、個資遮罩、Reader 排版等）都在瀏覽器裡處理，不會把內容送到任何地方。
 
-只有你自己設定外部 AI 服務商（BYO API）時才會用到外部 AI，而且每一次呼叫都會先顯示要送出的內容，等你核准；高度敏感的資料不會外送。
+只有你自己設定外部 AI 服務商（BYO API）時才會用到外部 AI，而且每一次呼叫都會先顯示要送出的內容，等你核准。上鎖筆記永遠不在送出的內容裡，已知格式的機密會先換成佔位符（這是規則式的，請見[已知限制](#已知限制直接說明)）。
 
 **沒有廣告，沒有追蹤。** Toolowner 不放廣告，也沒有任何第三方分析或追蹤程式。下方的功能守同一條線：瀏覽收藏時不向任何網站請求圖片、語音輸入只量音量不錄音、Chat 的路徑記憶只存雜湊不存原句、自架的連結名片不記 IP、不設 Cookie。
 
 **清空本機工作區**要先輸入確認字（或你的密碼），再用原生的滑動確認：滑到 95 % 以上才執行、不到就彈回、點擊最右端無效，鍵盤與螢幕閱讀器都能操作。
+
+## 資料流向與隱私矩陣（Data Flow & Privacy Matrix）
+
+你的內容去哪裡、路上怎麼保護、誰讀得到。請照字面讀「加密」那一欄：寫「不是端對端加密」就是不是。
+
+| 路徑 | 內容去向 | 加密 | 誰讀得到 | 預設 |
+| --- | --- | --- | --- | --- |
+| **本機工具** | 在這個瀏覽器處理，不送出任何東西 | 不需要：沒有傳輸 | 能使用這台裝置與瀏覽器的人 | 一律在本機；離線可用 |
+| **本機筆記（My Note）** | 存在這台裝置的瀏覽器 | 用密碼鎖上的筆記以 AES-256-GCM 封存；`!!` 防窺行只是畫面遮蓋，不是加密 | 能使用這台裝置與瀏覽器的人；上鎖筆記要有密碼才讀得到 | 只在本機 |
+| **E2EE 同步（Beta）** | 密文送到 Toolowner 的同步服務（資料庫；超過 16 KiB 的紀錄放私有 R2） | 端對端：在你的裝置上以 AES-256-GCM 封存後才上傳 | 伺服器只看得到[中繼資料](#端對端加密同步beta)，看不到內容 | 你開啟前都是關閉 |
+| **BYOK AI** | 核准卡核准後，由你的瀏覽器送到你設定的服務商；已知格式的機密先換成佔位符。自訂端點不經任何 Toolowner 伺服器 | 佔位符（規則式），再走 HTTPS；純 HTTP 只限這台電腦或內網。**不是端對端加密** | 你選的服務商看得到核准卡上顯示的內容；上鎖筆記永遠不在其中 | 關閉 |
+| **Remote MCP** | 在 Token 權限範圍內，未上鎖的筆記或收藏以投影複製到伺服器，你的 AI 工具透過四個工具讀取 | **不是端對端加密：** 有讀取權限的 Token 存在期間，投影以明文存放 | 持有讀取權限 Token 的人；伺服器端讀得到；上鎖筆記永遠不在其中 | 關閉 |
+| **Telegram / LINE 橋接** | 訊息經 LINE 或 Telegram，再經你自己 Cloudflare 帳號的 Worker，用唯寫收件匣 Token 寫成草稿 | **不是端對端加密：** 草稿以明文等到你已解鎖的瀏覽器收進來，之後才進入同步 | LINE 或 Telegram、你的 Cloudflare 帳號，以及草稿等待期間伺服器的私有收件匣 | 關閉；Worker 由你自己部署 |
+| **BYOS（WebDAV / S3）** | 加密備份從你的瀏覽器送到你自己的儲存空間 | 上傳前 AES-256-GCM；未加密備份無法送出；只走 HTTPS；憑證只留在這台裝置 | 你的儲存空間供應商只看得到密文 | 關閉；網頁版只能連允許的來源（見 [BYOS](#自備雲端空間存放備份byos)） |
+| **區域網路直傳（Beta）** | 同一網段的裝置之間直傳；中繼只轉發加密過的握手 | 一次性 ECDH 金鑰與 AES-256-GCM，收到後驗證 SHA-256 | 兩台裝置；中繼看不到明文，也不保存任何東西 | 只在你發起傳輸時；不需要帳號 |
+
+**內容會在你的裝置之外被讀到的地方，全都列在上面：** Remote MCP 的投影、等待被收進來的收件匣草稿，以及你逐次核准的外部 AI。本文件裡每一個「永遠不」，指的都是某一條具體的路徑（例如上鎖筆記），不是對所有路徑的承諾。
 
 ## 端對端加密同步（Beta）
 
@@ -264,17 +378,47 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 
 | | |
 | --- | --- |
-| **Token** | 限權的 Bearer Token 在你的瀏覽器產生、只顯示一次；伺服器只保存它的 SHA-256。三種權限（讀取筆記、讀取收藏、寫入收件匣）在端點與資料庫各檢查一次。每個帳號最多 10 個有效 Token，可隨時撤銷。 |
+| **Token** | 限權的 Bearer Token 在你的瀏覽器產生、只顯示一次；伺服器只保存它的 SHA-256。三種權限（讀取筆記、讀取收藏、寫入收件匣）在端點與資料庫各檢查一次。每個帳號最多 10 個有效 Token，可隨時撤銷。有效期限可選 7、30、90 天或永久（預設 90 天），每個 Token 每分鐘最多 60 次請求；見[威脅模型](#remote-mcp-威脅模型與-token-生命週期)。 |
 | **工具** | 只有四個：`search_notes`、`get_note`、`search_bookmarks`、`create_inbox_note`。沒有修改或刪除既有內容的工具。 |
-| **收件匣草稿** | `create_inbox_note` 只把草稿寫進伺服器上的收件匣（最多 200 則待收、每則最多 20,000 字）。要等你已解鎖的瀏覽器收進來，才成為筆記（標籤 `inbox`），之後才進端對端加密的同步。 |
+| **收件匣草稿** | `create_inbox_note` 只把草稿寫進伺服器上的收件匣（最多 200 則待收、每則最多 20,000 字；沒有人收進來的草稿 30 天後到期並清理）。要等你已解鎖的瀏覽器收進來，才成為筆記（標籤 `inbox`），之後才進端對端加密的同步。 |
 | **唯寫 Token** | 只有「寫入收件匣」權限的 Token，工具清單只有 `create_inbox_note`，什麼都讀不到。只有在存在對應讀取權限的 Token 時，伺服器上才會有筆記或收藏的明文投影。 |
 | **上鎖筆記** | 一律排除，連標題都不送。 |
-| **關閉或撤銷** | 關閉端點會在同一個交易裡撤銷所有 Token 並刪除投影；撤銷最後一個 Token 也會刪除。尚未收進的草稿保留在收件匣。端點不記錄請求內容。 |
+| **關閉或撤銷** | 關閉端點會在同一個交易裡撤銷所有 Token 並刪除投影；撤銷最後一個 Token 也會刪除。尚未收進的草稿保留在收件匣，除非你在撤銷時選擇一併清除（見下節）。端點不記錄請求內容；每個 Token 只記錄一個 `last_used_at` 時間。 |
 | **不支援** | OAuth 網頁連接器。 |
 
 **取捨，照實說。** 這些工具需要伺服器讀得到的資料。端點開啟期間，工具讀取的投影（包含你未上鎖的筆記）以明文存在伺服器上，不在端對端加密的範圍內；持有 Token 的人都能透過這四個工具讀到。不用時請保持關閉。
 
 逐步設定（寫成可以交給 AI 代理照做的格式）：[docs/setup/remote-mcp.md](docs/setup/remote-mcp.md)。
+
+## Remote MCP 威脅模型與 Token 生命週期
+
+**背後的取捨。** 工具只能讀伺服器讀得到的東西，所以端點會保留你未上鎖的筆記與收藏的明文投影。設計上的回答是：保護好 Token、讓投影只涵蓋權限所需的範圍、讓每一樣東西都會結束。
+
+| 威脅 | 可能發生的事 | 怎麼限制 |
+| --- | --- | --- |
+| **Token 外洩**（貼進對話、日誌或共用設定） | 持有的人在它的權限範圍內讀取投影，直到它到期或你撤銷 | 只顯示一次；伺服器只存它的 SHA-256；三種權限在端點與資料庫各檢查一次；有效期限；每個 Token 可單獨撤銷；最多 10 個有效 Token |
+| **伺服器端存取投影** | 投影存在期間，未上鎖的筆記與收藏在那裡以明文可讀 | 只有存在對應讀取權限的 Token 時才有投影；上鎖筆記永遠不在其中；關閉端點或撤銷最後一個這類 Token 即刪除；不記錄請求內容 |
+| **筆記裡藏著 Agent 會照做的指令**（提示注入） | Agent 可能被它讀到的筆記文字牽著走 | 沒有修改或刪除既有內容的工具；唯一的寫入是 `create_inbox_note`，它只產生草稿，要等你已解鎖的瀏覽器收進來才有作用。這管不到 Agent 自己的其他工具 |
+| **收件匣被灌爆** | 大量或超大的草稿堆積 | 待收草稿最多 200 則、每則 20,000 字，每個 Token 每分鐘 60 次請求，30 天到期 |
+| **忘了某個 Token** | 它一直有效 | 預設有效期限 90 天；Token 清單顯示 `last_used_at`，沒在用的一眼看得出來；只有「永久」的 Token 不會自己結束 |
+
+**Token 生命週期**
+
+| 階段 | 發生什麼 |
+| --- | --- |
+| **建立** | 在你的瀏覽器產生、只顯示一次。你選擇權限、選填的 Agent 標籤與有效期限：7、30、90 天或永久，預設 90 天。 |
+| **使用** | 權限在端點與資料庫各檢查一次。每個 Token 每分鐘最多 60 次請求；這個限制隨資料庫遷移啟用，尚未套用該遷移的部署還沒有每個 Token 的限制。每次使用都會更新該 Token 的 `last_used_at`；不記錄請求內容。 |
+| **到期** | 有效期限結束後，Token 不再被接受。永久 Token 不會到期，請自己撤銷。 |
+| **撤銷** | 任何 Token 都能隨時單獨撤銷。撤銷最後一個讀取權限的 Token 會刪除投影。關閉端點會在同一個交易裡撤銷所有 Token 並刪除投影。 |
+
+**投影與收件匣草稿是兩件事，各有各的生命週期。** 清掉其中一個，不會清掉另一個。
+
+| | 投影（筆記或收藏的明文副本） | 收件匣草稿（由 `create_inbox_note` 寫入） |
+| --- | --- | --- |
+| **誰產生** | 存在有讀取權限的 Token | 有「寫入收件匣」權限的 Token 或橋接 |
+| **大小** | 只涵蓋 Token 權限所及的範圍；上鎖筆記永遠不在 | 最多 200 則待收、每則最多 20,000 字 |
+| **何時結束** | 最後一個讀取權限的 Token 被撤銷，或端點被關閉：立即刪除 | 你已解鎖的瀏覽器收進來（成為標籤 `inbox` 的筆記並進入端對端加密同步），或 30 天後到期並清理 |
+| **撤銷時** | 清除（見上一列） | 預設不清除：撤銷時會提供一併清除尚未收進的草稿；不選的話，它們等到被收進來或 30 天到期 |
 
 ## LINE 與 Telegram 收件橋接（自架）
 
@@ -320,7 +464,8 @@ Toolowner 不公開原始碼，所以這份文件直接說清楚產品怎麼處�
 - 只上傳 AES-256-GCM 加密過的備份；未加密的備份無法送出。
 - 只走 HTTPS，`http://` 端點一律拒絕。
 - 儲存空間的憑證只存在這台裝置，不同步、不上傳。
-- **限制：** 網頁版的嚴格 Content-Security-Policy 會擋下不在允許清單上的主機，所以端點必須先列入允許清單；搭配擴充功能或指定端點使用是之後的事。
+- **網頁版的限制。** 網頁版的 Content-Security-Policy 預設不允許直接連到外部主機：只有它自己的同源，加上在建置時列在 `NEXT_PUBLIC_BYOS_ORIGINS` 的公開 `https` 來源，最多 10 個。不在清單上的儲存端點，瀏覽器在送出任何東西之前就會攔下。搭配擴充功能或指定端點使用是之後的事。
+- **兩個獨立配額。** 50 MiB 的單帳號上限是同步空間（私有 R2 裡的大型加密紀錄，包含筆記內的圖片）。Pro 的加密筆記附件另有 1 GB 配額（單檔 10 MiB、不收影片）。兩者互不佔用。
 
 ## 筆記內的圖片
 
@@ -388,8 +533,8 @@ https://app.toolowner.com 的每個回應都帶有 Content-Security-Policy（`de
 - 復原金鑰接管有速率限制：連續錯 5 次會鎖一小時，每次嘗試都有紀錄。
 - 金鑰輪替尚未實作。
 - Remote MCP 端點開啟期間，它讀取的投影（包含你未上鎖的筆記）以明文存在伺服器上，持有 Token 的人都能讀到。關閉或撤銷 Token 即清空；上鎖筆記永遠不在其中。
-- 自備雲端空間只能使用網頁版 Content-Security-Policy 允許的端點。
-- 私有 R2 預設每個帳號上限 50 MiB。
+- 自備雲端空間只能使用網頁版 Content-Security-Policy 允許的端點：預設一個都沒有，只有 App 自己的同源，加上建置時設定的最多 10 個公開 `https` 來源。
+- 私有 R2 預設每個帳號上限 50 MiB，指的是同步空間；Pro 的加密筆記附件另有獨立的 1 GB 配額。
 - 撤銷裝置不會換鑰：被撤銷的裝置仍留著它已經下載的內容與保險庫金鑰，伺服器只能擋它取得之後的新密文。在 2026 年 12 月 4 日加固之前就被撤銷、之後沒有再連線的裝置，登入綁定對它尚未生效。
 - QR 交付金鑰需要每台已解鎖的裝置在本機封存一份保險庫金鑰（以不可匯出的金鑰加密）。能在已解鎖頁面執行惡意腳本的人原本就能讀到那裡的同步資料，現在也能把金鑰原文帶走。這份暫存在每次解鎖時建立，與是否使用 QR 配對無關；2026 年 12 月 4 日之前解鎖、之後還沒重新解鎖的裝置沒有它，會先顯示舊版 QR。
 - 區網直傳的 6 碼只有一百萬種組合。能監看中繼的人可以離線逐一嘗試來對應頻道；PBKDF2 與 5 分鐘壽命只讓它變慢、不能排除，若在時限內猜中，理論上可冒充一端。手動交換完全不經中繼。訪客網路或 AP 隔離也可能擋下直傳。
@@ -401,9 +546,10 @@ https://app.toolowner.com 的每個回應都帶有 Content-Security-Policy（`de
 - 對話摘要是關鍵字規則：沒有明講的決定可能漏掉，也可能收進一句引述。展開即可看到每一則原文。
 - 「✓ 更新到 /名稱」只出現在自由文字的模型回覆之下。
 - 存入書籤或重新抓取封面時，目標網站會看到一次來自 Cloudflare 的請求（看不到你的 IP）。抓取端點的限流是盡力而為。
-- Remote MCP 投影最多落後幾秒；端點沒有每個 Token 的請求速率限制。
+- Remote MCP 投影最多落後幾秒。每個 Token 每分鐘 60 次的限制隨資料庫遷移啟用；套用之前沒有每個 Token 的限制。
+- 永久的 Remote MCP Token 在你撤銷之前一直有效；撤銷 Token 也不會清除尚未收進的收件匣草稿，除非你選擇一併清除。
 - 防護記錄與 AI 上下文版本紀錄只在這台裝置上：清除網站資料或換裝置就會消失。
 - 壓縮過的同步紀錄，要等裝置更新到 2026 年 12 月 3 日之後的版本才讀得到；舊版會先略過（不誤讀、不寫壞）。
 - 持久保存是向瀏覽器提出的請求，瀏覽器可以不答應。
-- 目前沒有第三方安全稽核報告。
+- 目前沒有委託獨立第三方進行人工安全稽核，所以沒有稽核報告可附；開頭列出的自動化檢查不能取代它。
 - 裝置或瀏覽器本身遭入侵不在保護範圍內，這種情況下本機資料一樣會被讀取。
